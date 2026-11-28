@@ -138,7 +138,7 @@
       </div>
     </div>
 
-    <!-- BOTÃO DIRETO PARA PEGAR CUPOM NO WHATSAPP -->
+    <!-- BOTÃO DIRETO PARA PEGAR CUPOM NO WHATSAPP + ACESSO À LOJA COMPLETA -->
     <div style="margin-top: 12px; padding: 0 16px;" class="flex flex-wrap items-center justify-center gap-2.5">
       <a id="btn-pedir-whatsapp"
          href="https://wa.me/5519997648211?text=Ol%C3%A1!%20Vi%20o%20cat%C3%A1logo%20e%20quero%20pegar%20meu%20cupom%20de%20desconto%20exclusivo%20antes%20de%20finalizar%20a%20compra."
@@ -147,6 +147,15 @@
          style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; background-color: #1f2937; color: #25d366; padding: 10px 20px; border-radius: 20px; text-decoration: none; font-weight: bold; font-size: 13px; border: 1px solid #25d366; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
         <i class="fa-brands fa-whatsapp text-base"></i>
         Pegar Cupom Exclusivo no WhatsApp
+      </a>
+
+      <a id="btn-visitar-loja"
+         href="https://www.minhaloja.natura.com/consultoria/ora_et_labora"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-100 px-4 py-2.5 rounded-[20px] font-bold text-[13px] border border-slate-600 shadow transition">
+        <i class="fa-solid fa-store text-brand-400 text-sm"></i>
+        Visitar Loja Completa
       </a>
     </div>
 
@@ -176,7 +185,11 @@
           <input type="text" id="input-search" placeholder="Buscar produto ou cupom..." class="w-full bg-slate-800 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-brand-500 transition">
         </div>
 
-        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+          <a id="btn-loja-busca" href="https://www.minhaloja.natura.com/consultoria/ora_et_labora" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-brand-400 hover:text-brand-300 border border-slate-700/80 text-xs font-semibold rounded-xl px-3 py-2 transition whitespace-nowrap">
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i> Ver Todos na Loja
+          </a>
+
           <select id="filter-status" class="bg-slate-800 border border-slate-700/80 text-xs sm:text-sm text-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-brand-500">
             <option value="all">Todos os Produtos</option>
             <option value="available">Em Estoque</option>
@@ -209,7 +222,12 @@
           <i class="fa-solid fa-box-open"></i>
         </div>
         <h3 class="text-lg font-semibold text-slate-300">Nenhum produto encontrado</h3>
-        <p class="text-slate-500 text-sm mt-1">Nenhum produto cadastrado no catálogo até o momento.</p>
+        <p class="text-slate-500 text-sm mt-1 max-w-md mx-auto">Não achou aqui o que procura? Entre direto na loja completa para escolher qualquer produto e depois peça seu cupom.</p>
+        <div class="mt-5">
+          <a id="btn-empty-loja" href="https://www.minhaloja.natura.com/consultoria/ora_et_labora" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs px-5 py-3 rounded-xl shadow-lg transition">
+            <i class="fa-solid fa-store"></i> Entrar na Loja Completa
+          </a>
+        </div>
       </div>
     </div>
   </main>
@@ -701,6 +719,14 @@
         icon: "fa-check-circle text-emerald-400"
       }
     };
+
+    function syncStoreLinks() {
+      const targetUrl = (profileData.storeLink || "").trim() || OFFICIAL_NATURA_STORE;
+      ['btn-visitar-loja', 'btn-loja-busca', 'btn-empty-loja'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = targetUrl;
+      });
+    }
 
     function detectSmartPromoStyle(text) {
       const normalized = (text || "").toLowerCase();
@@ -1229,6 +1255,7 @@
       document.getElementById('display-bio').innerText = profileData.bio || "";
       if (profileData.cover) document.getElementById('display-cover').style.backgroundImage = `url('${profileData.cover}')`;
       if (profileData.logo) document.getElementById('display-logo').src = profileData.logo;
+      syncStoreLinks();
 
       updatePromoBadgePreview(
         !!profileData.promoBannerActive,
@@ -1495,6 +1522,7 @@
     document.getElementById('input-search').oninput = renderProducts;
     document.getElementById('filter-status').onchange = renderProducts;
 
+    syncStoreLinks();
     trackRealVisit();
     listenRealVisits();
     setupDataListeners();
