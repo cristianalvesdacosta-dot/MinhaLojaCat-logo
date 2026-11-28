@@ -6,7 +6,7 @@
   <title>Catálogo Digital</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -33,6 +33,35 @@
     }
     .animate-ticker { animation: ticker 10s linear infinite; }
     .animate-ticker:hover { animation-play-state: paused; }
+
+    /* Estilos sóbrios alinhados ao tema escuro da loja */
+    .promo-sobrio-editorial {
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    .promo-sobrio-black {
+      background: rgba(17, 24, 39, 0.92);
+      color: #fde68a;
+      border: 1px solid rgba(217, 119, 6, 0.55);
+      backdrop-filter: blur(8px);
+    }
+
+    .promo-sobrio-comemorativa {
+      background: rgba(30, 20, 26, 0.9);
+      color: #fecdd3;
+      border: 1px solid rgba(225, 29, 72, 0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    .promo-sobrio-destaque {
+      background: rgba(15, 23, 42, 0.88);
+      color: #a7f3d0;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      backdrop-filter: blur(8px);
+    }
   </style>
 </head>
 <body class="h-full font-sans antialiased selection:bg-brand-500 selection:text-white flex flex-col min-h-screen relative">
@@ -68,11 +97,6 @@
       </div>
 
       <div class="flex items-center gap-2 flex-shrink-0">
-        <button onclick="toggleAiChat()" title="Assistente Virtual de Vendas" class="w-9 h-9 sm:w-10 sm:h-10 text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 rounded-xl transition border border-emerald-500/30 flex items-center justify-center text-sm shadow-sm cursor-pointer relative">
-          <i class="fa-solid fa-robot"></i>
-          <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full animate-ping"></span>
-        </button>
-
         <button id="btn-auth-open" title="Acessar Painel Administrativo" class="w-9 h-9 sm:w-10 sm:h-10 text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition border border-slate-700 flex items-center justify-center text-sm shadow-sm cursor-pointer">
           <i class="fa-solid fa-user-gear"></i>
         </button>
@@ -83,14 +107,17 @@
 
   <main class="flex-grow max-w-4xl w-full mx-auto pb-16">
     <div class="relative w-full">
-      <a id="display-cover-link" href="#" onclick="openStoreBannerLink(event)" class="block group relative overflow-hidden cursor-pointer">
-        <div id="display-cover" class="h-44 sm:h-56 w-full bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 bg-cover bg-center transition-all duration-300 relative group-hover:scale-105">
+      <div class="block relative overflow-hidden">
+        <div id="display-cover" class="h-44 sm:h-56 w-full bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 bg-cover bg-center transition-all duration-300 relative">
           <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-black/30"></div>
+
+          <!-- SELO SÓBRIO DE CAMPANHA NO BANNER -->
+          <div id="banner-promo-badge" class="hidden absolute top-3 left-3 sm:top-4 sm:left-4 z-10 inline-flex items-center gap-2 px-3 py-1 rounded-lg font-semibold text-xs tracking-wide promo-sobrio-editorial transition-all duration-200">
+            <i id="banner-promo-icon" class="fa-solid fa-tag text-[11px] text-amber-400"></i>
+            <span id="banner-promo-text"></span>
+          </div>
         </div>
-        <div class="absolute top-3 right-3 z-10 bg-brand-600/90 hover:bg-brand-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-lg backdrop-blur-md border border-brand-400/40 flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-bag-shopping"></i> Acessar Loja Oficial <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-        </div>
-      </a>
+      </div>
 
       <div class="px-4 sm:px-6 relative -mt-16 sm:-mt-20">
         <div class="flex flex-col sm:flex-row items-center sm:items-end gap-4 text-center sm:text-left">
@@ -111,24 +138,15 @@
       </div>
     </div>
 
-    <!-- ATALHO DIRETO PARA LOJA E CUPOM NO WHATSAPP -->
+    <!-- BOTÃO DIRETO PARA PEGAR CUPOM NO WHATSAPP -->
     <div style="margin-top: 12px; padding: 0 16px;" class="flex flex-wrap items-center justify-center gap-2.5">
-      <a id="btn-abrir-loja-destaque"
-         href="https://www.minhaloja.natura.com/consultoria/ora_et_labora"
-         target="_blank"
-         rel="noopener noreferrer"
-         style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; background-color: #16a34a; color: #ffffff; padding: 10px 18px; border-radius: 20px; text-decoration: none; font-weight: bold; font-size: 13px; box-shadow: 0 4px 6px rgba(0,0,0,0.15);">
-        <i class="fa-solid fa-store"></i>
-        Ir Direto para a Loja Oficial
-      </a>
-
       <a id="btn-pedir-whatsapp"
-         href="https://wa.me/5519997648211?text=Ol%C3%A1!%20Vi%20o%20cat%C3%A1logo%20e%20quero%20pegar%20meu%20cupom%20de%20desconto%20ativo%20para%20comprar%20na%20loja."
+         href="https://wa.me/5519997648211?text=Ol%C3%A1!%20Vi%20o%20cat%C3%A1logo%20e%20quero%20pegar%20meu%20cupom%20de%20desconto%20exclusivo%20antes%20de%20finalizar%20a%20compra."
          target="_blank"
          rel="noopener noreferrer"
-         style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; background-color: #1f2937; color: #25d366; padding: 10px 18px; border-radius: 20px; text-decoration: none; font-weight: bold; font-size: 13px; border: 1px solid #25d366; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+         style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; background-color: #1f2937; color: #25d366; padding: 10px 20px; border-radius: 20px; text-decoration: none; font-weight: bold; font-size: 13px; border: 1px solid #25d366; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
         <i class="fa-brands fa-whatsapp text-base"></i>
-        Pegar Cupom de Desconto no WhatsApp
+        Pegar Cupom Exclusivo no WhatsApp
       </a>
     </div>
 
@@ -198,41 +216,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
-  <!-- WIDGET DE CHAT DO CLIENTE -->
-  <div id="ai-chat-drawer" class="fixed inset-y-0 right-0 w-full sm:w-96 bg-slate-900 border-l border-slate-800 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
-    <div class="p-4 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm border border-emerald-500/30">
-          <i class="fa-solid fa-robot"></i>
-        </div>
-        <div>
-          <h3 class="text-sm font-bold text-white leading-tight">Consultor Virtual Natura</h3>
-          <p class="text-[10px] text-emerald-400 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Atendimento ora_et_labora
-          </p>
-        </div>
-      </div>
-      <button onclick="toggleAiChat()" class="text-slate-400 hover:text-white text-lg p-1 cursor-pointer">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-
-    <div id="ai-chat-messages" class="flex-grow p-4 overflow-y-auto space-y-3 text-xs">
-      <div class="bg-slate-800/80 border border-slate-700/80 p-3 rounded-2xl text-slate-200">
-        👋 Olá! Sou o assistente exclusivo da loja. O que você procura? Você pode ir direto à **Loja Oficial (ora_et_labora)** e pedir seu cupom de desconto ativo no WhatsApp!
-      </div>
-    </div>
-
-    <div class="p-3 bg-slate-800/80 border-t border-slate-700">
-      <form id="form-ai-chat" class="flex gap-2">
-        <input type="text" id="ai-chat-input" placeholder="Ex: Tem perfume Essencial?" class="flex-grow bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
-        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center cursor-pointer">
-          <i class="fa-solid fa-paper-plane"></i>
-        </button>
-      </form>
-    </div>
-  </div>
-
   <a href="https://api.whatsapp.com/send?text=Olha%20que%20cat%C3%A1logo%20incr%C3%ADvel%20de%20descontos%20e%20cupons%20eu%20achei!%20Confere%20aqui:%20https://cristianalvesdacosta-dot.github.io/MinhaLojaCat-logo/" 
      target="_blank" 
      rel="noopener noreferrer"
@@ -252,23 +235,27 @@
     </div>
   </div>
 
+  <!-- MODAL DE AVISO ANTES DE ABRIR O LINK DO PRODUTO -->
   <div id="modal-timer-redirect" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md hidden">
     <div class="bg-slate-800 border-2 border-brand-500 rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
       <div class="w-14 h-14 bg-brand-500/20 text-brand-400 rounded-2xl flex items-center justify-center mx-auto text-2xl border border-brand-500/30">
-        <i class="fa-solid fa-circle-check"></i>
+        <i class="fa-solid fa-ticket"></i>
       </div>
 
       <div>
-        <h3 id="timer-modal-title" class="text-lg font-bold text-white">Cupom Copiado!</h3>
-        <p class="text-sm font-bold text-brand-400 mt-1" id="timer-coupon-code">Cupom: CLIENTEVIP</p>
+        <h3 id="timer-modal-title" class="text-lg font-bold text-white">Antes de Finalizar a Compra</h3>
+        <p class="text-xs font-bold text-brand-400 mt-1" id="timer-coupon-code">Cupom Exclusivo via WhatsApp</p>
       </div>
 
-      <p id="timer-modal-desc" class="text-xs text-slate-300 leading-relaxed bg-slate-900/80 p-3 rounded-xl border border-slate-700">
-        ✔ Cole-o no carrinho para aplicar seu desconto.<br>
-        Entrando na loja em <strong id="countdown-seconds" class="text-brand-400">8s</strong>...
+      <p id="timer-modal-desc" class="text-xs text-slate-300 leading-relaxed bg-slate-900/80 p-3.5 rounded-xl border border-slate-700">
+        Não esqueça de pegar o seu cupom exclusivo antes de finalizar a compra via WhatsApp! Você abre o produto agora e já pode chamar no WhatsApp para garantir seu desconto ativo.<br><br>
+        Abrindo link em <strong id="countdown-seconds" class="text-brand-400">8s</strong>...
       </p>
 
-      <div class="pt-2">
+      <div class="space-y-2 pt-1">
+        <button type="button" id="btn-timer-whatsapp" onclick="openWhatsAppFromTimer()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-brands fa-whatsapp text-sm"></i> Pegar Cupom Exclusivo via WhatsApp
+        </button>
         <button type="button" onclick="cancelRedirectTimer()" class="w-full py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 font-semibold rounded-xl text-xs transition cursor-pointer">
           Cancelar e Continuar no Catálogo
         </button>
@@ -470,6 +457,19 @@
             <i class="fa-solid fa-box text-brand-500"></i> Cadastrar Novo Produto
           </h3>
 
+          <div class="p-3 bg-slate-800/80 rounded-xl border border-amber-500/30 space-y-2">
+            <label class="block text-xs font-bold text-amber-400">
+              Atalho por Código da Revista (Gera Link da Loja)
+            </label>
+            <div class="flex gap-2">
+              <input type="text" id="revista-prod-code" placeholder="Ex: 264620" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
+              <button type="button" onclick="generateLinkFromMagazineCode()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-slate-950 rounded-xl text-xs font-bold transition flex-shrink-0 cursor-pointer">
+                Gerar Link
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-400">Gera o link de busca na sua loja com o código.</p>
+          </div>
+
           <div class="p-3 bg-slate-800/80 rounded-xl border border-brand-500/30 space-y-2">
             <label class="block text-xs font-bold text-brand-400 flex items-center gap-1.5">
               <i class="fa-solid fa-wand-magic-sparkles"></i> Importar Rápido via Link (Puxa Nome e Fotos)
@@ -569,6 +569,41 @@
               <input type="url" id="profile-store-link" placeholder="https://www.minhaloja.natura.com/..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
             </div>
 
+            <!-- SELO SÓBRIO DE CAMPANHA NO BANNER -->
+            <div class="p-3.5 bg-slate-900 rounded-xl border border-slate-700/80 space-y-3">
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-200 cursor-pointer">
+                <input type="checkbox" id="profile-promo-active" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-brand-600 focus:ring-brand-500 cursor-pointer">
+                <span>Exibir selo de campanha no banner</span>
+              </label>
+
+              <div>
+                <label class="block text-[11px] font-medium text-slate-300 mb-1">Campanha ou Data Especial</label>
+                <input type="text" id="profile-promo-text" oninput="applySmartPromoPreset(this.value)" placeholder="Ex: Black Friday, Dia dos Pais, Dia dos Namorados..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-brand-500">
+                <p id="promo-smart-hint" class="text-[10px] text-slate-400 mt-1">Ao digitar a campanha, o sistema ajusta o acabamento sóbrio automaticamente.</p>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Acabamento do Selo</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="promo-style-selector">
+                  <button type="button" data-style="editorial" onclick="selectPromoStyle('editorial')" class="promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-200 border border-slate-600 cursor-pointer">
+                    Editorial
+                  </button>
+                  <button type="button" data-style="black" onclick="selectPromoStyle('black')" class="promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-amber-200 border border-slate-700 cursor-pointer">
+                    Campanha Black
+                  </button>
+                  <button type="button" data-style="comemorativa" onclick="selectPromoStyle('comemorativa')" class="promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-rose-200 border border-slate-700 cursor-pointer">
+                    Data Especial
+                  </button>
+                  <button type="button" data-style="destaque" onclick="selectPromoStyle('destaque')" class="promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-emerald-200 border border-slate-700 cursor-pointer">
+                    Linha Ativa
+                  </button>
+                </div>
+                <input type="hidden" id="profile-promo-style" value="editorial">
+              </div>
+
+              <p class="text-[10px] text-slate-400">Marque e salve para mostrar no banner; desmarque e salve para ocultar.</p>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Foto da Capa</label>
@@ -644,21 +679,114 @@
 
     let profileData = {
       title: "Meu Catálogo Digital",
-      bio: "Confira nossos produtos, abra a Loja Oficial e peça seu cupom de desconto ativo no WhatsApp.",
+      bio: "Confira nossos produtos e peça seu cupom exclusivo via WhatsApp antes de finalizar a compra.",
       storeLink: OFFICIAL_NATURA_STORE,
       cover: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
-      logo: "https://via.placeholder.com/150?text=LOGO"
+      logo: "https://via.placeholder.com/150?text=LOGO",
+      promoBannerActive: false,
+      promoBannerText: "",
+      promoBannerStyle: "editorial"
     };
     let isAuthModeLogin = true;
     let currentFetchedImages = [];
 
     let redirectTimer = null;
     let redirectInterval = null;
+    let pendingTimerItemName = "";
+
+    const PROMO_STYLE_CONFIG = {
+      editorial: {
+        cssClass: "promo-sobrio-editorial",
+        icon: "fa-tag text-amber-400"
+      },
+      black: {
+        cssClass: "promo-sobrio-black",
+        icon: "fa-percent text-amber-400"
+      },
+      comemorativa: {
+        cssClass: "promo-sobrio-comemorativa",
+        icon: "fa-gift text-rose-300"
+      },
+      destaque: {
+        cssClass: "promo-sobrio-destaque",
+        icon: "fa-check-circle text-emerald-400"
+      }
+    };
+
+    function detectSmartPromoStyle(text) {
+      const normalized = (text || "").toLowerCase();
+      if (normalized.includes("black") || normalized.includes("queima") || normalized.includes("desconto") || normalized.includes("off")) {
+        return { style: "black", reason: "Acabamento Campanha Black sugerido com sobriedade." };
+      }
+      if (normalized.includes("namorados") || normalized.includes("maes") || normalized.includes("mães") || normalized.includes("pais") || normalized.includes("presente") || normalized.includes("natal")) {
+        return { style: "comemorativa", reason: "Acabamento Data Especial sugerido para a ocasião." };
+      }
+      if (normalized.includes("lancamento") || normalized.includes("lançamento") || normalized.includes("ciclo") || normalized.includes("novidade")) {
+        return { style: "destaque", reason: "Acabamento Linha Ativa sugerido para novidades." };
+      }
+      return { style: "editorial", reason: "Acabamento Editorial ativo: discreto e alinhado ao catálogo." };
+    }
+
+    window.selectPromoStyle = (styleName) => {
+      const validStyle = PROMO_STYLE_CONFIG[styleName] ? styleName : "editorial";
+      const hiddenInput = document.getElementById("profile-promo-style");
+      if (hiddenInput) hiddenInput.value = validStyle;
+
+      document.querySelectorAll(".promo-style-btn").forEach(btn => {
+        const isSelected = btn.getAttribute("data-style") === validStyle;
+        if (isSelected) {
+          btn.className = "promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-700 text-white border border-slate-400 cursor-pointer";
+        } else {
+          btn.className = "promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 cursor-pointer";
+        }
+      });
+
+      const currentText = (document.getElementById("profile-promo-text")?.value || profileData.promoBannerText || "").trim();
+      const isChecked = !!document.getElementById("profile-promo-active")?.checked;
+      updatePromoBadgePreview(isChecked, currentText, validStyle);
+    };
+
+    window.applySmartPromoPreset = (value) => {
+      const hintElem = document.getElementById("promo-smart-hint");
+      if (!value || !value.trim()) {
+        if (hintElem) hintElem.innerText = "Ao digitar a campanha, o sistema ajusta o acabamento sóbrio automaticamente.";
+        updatePromoBadgePreview(false, "", document.getElementById("profile-promo-style")?.value || "editorial");
+        return;
+      }
+
+      const suggestion = detectSmartPromoStyle(value);
+      window.selectPromoStyle(suggestion.style);
+      if (hintElem) hintElem.innerText = suggestion.reason;
+
+      const isChecked = !!document.getElementById("profile-promo-active")?.checked;
+      updatePromoBadgePreview(isChecked, value.trim(), suggestion.style);
+    };
+
+    function updatePromoBadgePreview(isActive, text, styleName) {
+      const promoBadge = document.getElementById("banner-promo-badge");
+      const promoTextElem = document.getElementById("banner-promo-text");
+      const promoIconElem = document.getElementById("banner-promo-icon");
+      const cleanText = (text || "").trim();
+
+      if (!promoBadge || !promoTextElem || !promoIconElem) return;
+
+      const config = PROMO_STYLE_CONFIG[styleName] || PROMO_STYLE_CONFIG.editorial;
+      promoBadge.classList.remove("promo-sobrio-editorial", "promo-sobrio-black", "promo-sobrio-comemorativa", "promo-sobrio-destaque");
+      promoBadge.classList.add(config.cssClass);
+      promoIconElem.className = `fa-solid ${config.icon} text-[11px]`;
+
+      if (isActive && cleanText) {
+        promoTextElem.innerText = cleanText;
+        promoBadge.classList.remove("hidden");
+      } else {
+        promoBadge.classList.add("hidden");
+      }
+    }
 
     window.getWhatsAppCouponUrl = (itemName = "") => {
       const msg = itemName
-        ? `Olá! Vi "${itemName}" no catálogo e quero pegar meu cupom de desconto ativo para comprar na loja.`
-        : `Olá! Vi o catálogo e quero pegar meu cupom de desconto ativo para comprar na loja.`;
+        ? `Olá! Vi "${itemName}" no catálogo e não quero esquecer de pegar meu cupom exclusivo antes de finalizar a compra. Pode me enviar o cupom ativo?`
+        : `Olá! Vi o catálogo e quero pegar meu cupom exclusivo antes de finalizar a compra via WhatsApp.`;
       return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     };
 
@@ -666,40 +794,29 @@
       window.open(window.getWhatsAppCouponUrl(itemName), "_blank", "noopener,noreferrer");
     };
 
-    window.toggleAiChat = () => {
-      const drawer = document.getElementById('ai-chat-drawer');
-      drawer.classList.toggle('translate-x-full');
+    window.openWhatsAppFromTimer = () => {
+      window.cancelRedirectTimer();
+      window.requestCouponWhatsApp(pendingTimerItemName);
     };
 
-    document.getElementById('form-ai-chat').onsubmit = async (e) => {
-      e.preventDefault();
-      const input = document.getElementById('ai-chat-input');
-      const query = input.value.trim();
-      if (!query) return;
-
-      const container = document.getElementById('ai-chat-messages');
-      container.innerHTML += `<div class="bg-emerald-600 text-white p-2.5 rounded-2xl ml-auto max-w-[85%] text-right">${query}</div>`;
-      input.value = '';
-      container.scrollTop = container.scrollHeight;
-
-      const matchedProd = productsList.find(p => p.name.toLowerCase().includes(query.toLowerCase()));
-      const zapUrl = window.getWhatsAppCouponUrl(query);
-      const storeUrl = profileData.storeLink || OFFICIAL_NATURA_STORE;
-
-      let reply = "";
-      if (matchedProd) {
-        const cupomInfo = matchedProd.code
-          ? `Cupom: <strong>${matchedProd.code}</strong>`
-          : `Desconto: <strong>Peça seu cupom ativo no WhatsApp</strong>`;
-        reply = `✅ Encontrei esse produto no catálogo:<br><strong>${matchedProd.name}</strong><br>${cupomInfo}<br><br><a href="${matchedProd.link || storeUrl}" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 bg-emerald-500 text-slate-950 px-3 py-1 rounded-lg font-bold text-[11px]">Ir para a Loja</a> <a href="${zapUrl}" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 bg-slate-700 text-emerald-300 px-3 py-1 rounded-lg font-bold text-[11px]">Pedir Cupom no WhatsApp</a>`;
-      } else {
-        reply = `🛍️ Você pode ir direto para a <strong>Loja Oficial (ora_et_labora)</strong> e pedir seu cupom ativo no WhatsApp antes de fechar:<br><br><a href="${storeUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-brand-600 text-white px-3 py-1.5 rounded-xl font-bold text-[11px]">Ir para a Loja Oficial</a> <a href="${zapUrl}" target="_blank" rel="noopener noreferrer" class="inline-block bg-emerald-600 text-white px-3 py-1.5 rounded-xl font-bold text-[11px]">Pedir Cupom no WhatsApp</a>`;
+    window.generateLinkFromMagazineCode = () => {
+      const codeInput = document.getElementById('revista-prod-code');
+      const code = (codeInput ? codeInput.value : '').trim();
+      if (!code) {
+        showToast("Digite o código do produto da revista!", "error");
+        return;
       }
-
-      setTimeout(() => {
-        container.innerHTML += `<div class="bg-slate-800 border border-slate-700/80 p-3 rounded-2xl text-slate-200 leading-relaxed">${reply}</div>`;
-        container.scrollTop = container.scrollHeight;
-      }, 400);
+      const baseStore = (profileData && profileData.storeLink)
+        ? profileData.storeLink.replace(/\/+$/, '')
+        : OFFICIAL_NATURA_STORE;
+      const searchUrl = `${baseStore}?q=${encodeURIComponent(code)}`;
+      const linkField = document.getElementById('product-link');
+      const nameField = document.getElementById('product-name');
+      if (linkField) linkField.value = searchUrl;
+      if (nameField && !nameField.value.trim()) {
+        nameField.value = `Produto Natura (Cód. ${code})`;
+      }
+      showToast(`Link gerado para o código ${code}!`);
     };
 
     window.openAdminModalSection = (sectionId) => {
@@ -924,23 +1041,19 @@
       });
     };
 
-    window.openStoreBannerLink = async (event) => {
-      event.preventDefault();
-      const targetUrl = profileData.storeLink || OFFICIAL_NATURA_STORE;
-      window.openProductAndCopyCoupon(null, targetUrl, "", "Loja Oficial");
-    };
-
     window.openProductAndCopyCoupon = async (prodId, productUrl, couponCode, itemName = "") => {
+      pendingTimerItemName = itemName || "";
       const hasCoupon = !!(couponCode && couponCode.trim());
+
       if (hasCoupon) {
         navigator.clipboard.writeText(couponCode.trim()).catch(() => {});
-        document.getElementById('timer-modal-title').innerText = "Cupom Copiado!";
+        document.getElementById('timer-modal-title').innerText = "Cupom Copiado + Aviso Importante";
         document.getElementById('timer-coupon-code').innerText = `Cupom: ${couponCode.trim()}`;
-        document.getElementById('timer-modal-desc').innerHTML = `✔ Cole-o no carrinho para aplicar seu desconto.<br>Entrando na loja em <strong id="countdown-seconds" class="text-brand-400">8s</strong>...`;
+        document.getElementById('timer-modal-desc').innerHTML = `O cupom <strong>${couponCode.trim()}</strong> foi copiado, mas se precisar de auxílio ou cupom exclusivo atualizado, não esqueça de pegar o seu cupom exclusivo antes de finalizar a compra via WhatsApp!<br><br>Abrindo produto em <strong id="countdown-seconds" class="text-brand-400">8s</strong>...`;
       } else {
-        document.getElementById('timer-modal-title').innerText = "Abrindo Loja Oficial";
-        document.getElementById('timer-coupon-code').innerText = "Peça seu cupom ativo no WhatsApp";
-        document.getElementById('timer-modal-desc').innerHTML = `💬 Chame no WhatsApp para pegar seu cupom válido antes de fechar.<br>Entrando na loja em <strong id="countdown-seconds" class="text-brand-400">8s</strong>...`;
+        document.getElementById('timer-modal-title').innerText = "Antes de Finalizar a Compra";
+        document.getElementById('timer-coupon-code').innerText = "Cupom Exclusivo via WhatsApp";
+        document.getElementById('timer-modal-desc').innerHTML = `Não esqueça de pegar o seu cupom exclusivo antes de finalizar a compra via WhatsApp! Confira o produto agora e chame no WhatsApp para garantir seu cupom válido.<br><br>Abrindo produto em <strong id="countdown-seconds" class="text-brand-400">8s</strong>...`;
       }
 
       if (prodId) {
@@ -1066,6 +1179,9 @@
         document.getElementById('profile-title').value = profileData.title || "";
         document.getElementById('profile-bio').value = profileData.bio || "";
         document.getElementById('profile-store-link').value = profileData.storeLink || OFFICIAL_NATURA_STORE;
+        document.getElementById('profile-promo-active').checked = !!profileData.promoBannerActive;
+        document.getElementById('profile-promo-text').value = profileData.promoBannerText || "";
+        window.selectPromoStyle(profileData.promoBannerStyle || "editorial");
       } else {
         document.getElementById('panel-unlogged').classList.remove('hidden');
         document.getElementById('panel-logged').classList.add('hidden');
@@ -1116,8 +1232,12 @@
       document.getElementById('display-bio').innerText = profileData.bio || "";
       if (profileData.cover) document.getElementById('display-cover').style.backgroundImage = `url('${profileData.cover}')`;
       if (profileData.logo) document.getElementById('display-logo').src = profileData.logo;
-      const lojaBtn = document.getElementById('btn-abrir-loja-destaque');
-      if (lojaBtn) lojaBtn.href = profileData.storeLink || OFFICIAL_NATURA_STORE;
+
+      updatePromoBadgePreview(
+        !!profileData.promoBannerActive,
+        profileData.promoBannerText || "",
+        profileData.promoBannerStyle || "editorial"
+      );
     }
 
     window.setMainImage = (prodId, imgUrl) => {
@@ -1171,7 +1291,7 @@
                     <i class="fa-solid fa-ticket"></i> Cupom: ${couponCode} <i class="fa-regular fa-copy text-[10px] opacity-80"></i>
                   </button>
                 ` : `
-                  <button type="button" onclick="event.stopPropagation(); requestCouponWhatsApp('${safeProdNameForAttr(prod.name)}')" title="Pedir cupom ativo no WhatsApp" class="absolute top-3 left-3 bg-slate-900/90 hover:bg-slate-800 text-emerald-400 text-[11px] font-bold px-2.5 py-1 rounded-lg shadow border border-emerald-500/40 transition flex items-center gap-1.5 cursor-pointer z-10">
+                  <button type="button" onclick="event.stopPropagation(); requestCouponWhatsApp('${safeProdNameForAttr(prod.name)}')" title="Pedir cupom exclusivo no WhatsApp" class="absolute top-3 left-3 bg-slate-900/90 hover:bg-slate-800 text-emerald-400 text-[11px] font-bold px-2.5 py-1 rounded-lg shadow border border-emerald-500/40 transition flex items-center gap-1.5 cursor-pointer z-10">
                     <i class="fa-brands fa-whatsapp"></i> Cupom no WhatsApp
                   </button>
                 `}
@@ -1210,13 +1330,13 @@
                   <div class="flex items-center gap-2">
                     <i class="fa-solid fa-tags text-brand-400 text-base"></i>
                     <div>
-                      <span class="text-xs font-bold text-brand-400 block leading-tight">${hasCoupon ? '10% OFF Exclusivo' : 'Desconto Sob Consulta'}</span>
-                      <span class="text-[10px] text-slate-400">${hasCoupon ? `Com o cupom <strong class="text-white">${couponCode}</strong>` : `Peça seu cupom ativo pelo <strong class="text-emerald-400">WhatsApp</strong>`}</span>
+                      <span class="text-xs font-bold text-brand-400 block leading-tight">${hasCoupon ? '10% OFF Exclusivo' : 'Cupom Exclusivo'}</span>
+                      <span class="text-[10px] text-slate-400">${hasCoupon ? `Com o cupom <strong class="text-white">${couponCode}</strong>` : `Pegue antes de finalizar via <strong class="text-emerald-400">WhatsApp</strong>`}</span>
                     </div>
                   </div>
                   ${hasCoupon
                     ? `<span class="text-[10px] bg-brand-600 text-white font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider">Garantido</span>`
-                    : `<button type="button" onclick="requestCouponWhatsApp('${safeProdNameForAttr(prod.name)}')" class="text-[10px] bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-2 py-1 rounded-md uppercase tracking-wider cursor-pointer">Pedir</button>`
+                    : `<button type="button" onclick="requestCouponWhatsApp('${safeProdNameForAttr(prod.name)}')" class="text-[10px] bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-2 py-1 rounded-md uppercase tracking-wider cursor-pointer">Pegar</button>`
                   }
                 </div>
 
@@ -1240,11 +1360,11 @@
 
             <div class="p-4 pt-3 space-y-2">
               <button type="button" onclick="openProductAndCopyCoupon('${prod.id}', '${destUrl}', '${couponCode}', '${safeProdNameForAttr(prod.name)}')" class="w-full py-2.5 px-3 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-brand-600/20 transition cursor-pointer">
-                <i class="fa-solid fa-bag-shopping"></i> ${hasCoupon ? 'Pegar 10% OFF na Loja Oficial' : 'Abrir na Loja Oficial'}
+                <i class="fa-solid fa-bag-shopping"></i> ${hasCoupon ? 'Ver Produto e Pegar Desconto' : 'Ver Produto'}
               </button>
               ${!hasCoupon ? `
                 <button type="button" onclick="requestCouponWhatsApp('${safeProdNameForAttr(prod.name)}')" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 border border-emerald-500/30 transition cursor-pointer">
-                  <i class="fa-brands fa-whatsapp"></i> Pedir Cupom no WhatsApp
+                  <i class="fa-brands fa-whatsapp"></i> Pegar Cupom Exclusivo no WhatsApp
                 </button>
               ` : ''}
             </div>
@@ -1297,9 +1417,12 @@
           title: document.getElementById('profile-title').value,
           bio: document.getElementById('profile-bio').value,
           storeLink: document.getElementById('profile-store-link').value.trim() || OFFICIAL_NATURA_STORE,
+          promoBannerActive: document.getElementById('profile-promo-active').checked,
+          promoBannerText: document.getElementById('profile-promo-text').value.trim(),
+          promoBannerStyle: document.getElementById('profile-promo-style').value || "editorial",
           updatedAt: new Date().toISOString()
         }, { merge: true });
-        showToast("Perfil e link da loja atualizados!");
+        showToast("Perfil e selo do banner atualizados!");
       } catch (err) { showToast("Erro", "error"); }
     };
 
