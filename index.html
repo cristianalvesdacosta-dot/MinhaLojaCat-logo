@@ -472,7 +472,7 @@
 
           <div class="p-3 bg-slate-800/80 rounded-xl border border-brand-500/30 space-y-2">
             <label class="block text-xs font-bold text-brand-400 flex items-center gap-1.5">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> Importar Rápido via Link (Puxa Nome e Fotos)
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Importar Rápido via Link (Puxa Nome, Foto e Descrição)
             </label>
             <div class="flex gap-2">
               <input type="url" id="auto-import-link" placeholder="Cole o link do produto aqui..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-brand-500">
@@ -480,7 +480,7 @@
                 <i class="fa-solid fa-download"></i> Puxar
               </button>
             </div>
-            <p class="text-[10px] text-slate-400">O sistema puxa o nome e as fotos do link. Digite ou ajuste a descrição abaixo como preferir!</p>
+            <p class="text-[10px] text-slate-400">Puxa automaticamente nome, foto e descrição do link; você também pode adicionar mais fotos ou editar na hora.</p>
           </div>
 
           <form id="form-product" class="space-y-4">
@@ -515,7 +515,7 @@
 
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">Adicionar Múltiplas Fotos Manualmente (Opcional)</label>
-              <input type="file" id="product-image-file" accept="image/*" multiple class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-slate-200 hover:file:bg-slate-600 cursor-pointer">
+              <input type="file" id="product-image-file" accept="image/*" multiple onchange="handleManualProductImages(this)" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-slate-200 hover:file:bg-slate-600 cursor-pointer">
             </div>
 
             <div id="preview-container" class="hidden">
@@ -524,8 +524,8 @@
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Descrição Exclusiva do Produto (Opcional)</label>
-              <textarea id="product-description" rows="3" placeholder="Digite os detalhes, volumetria ou diferenciais do produto..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500"></textarea>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Descrição do Produto (Puxada pelo link ou editável)</label>
+              <textarea id="product-description" rows="3" placeholder="Ao clicar em Puxar no link, a descrição aparece aqui automaticamente..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500"></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1141,6 +1141,24 @@
       renderPreviewGallery();
     };
 
+    window.handleManualProductImages = (inputElem) => {
+      const files = Array.from(inputElem.files || []);
+      if (files.length === 0) return;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          if (ev.target && ev.target.result) {
+            currentFetchedImages.push(ev.target.result);
+            renderPreviewGallery();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      inputElem.value = "";
+      showToast(`${files.length} foto(s) adicionada(s) à galeria.`);
+    };
+
     window.fetchProductFromLink = async () => {
       const urlInput = document.getElementById('auto-import-link').value.trim();
       if (!urlInput) {
@@ -1148,7 +1166,7 @@
         return;
       }
 
-      showToast("Buscando dados do produto...", "success");
+      showToast("Buscando nome, foto e descrição do produto...", "success");
       try {
         const response = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(urlInput)}&prerender=true`);
         const json = await response.json();
@@ -1162,10 +1180,13 @@
           if (json.data.image && json.data.image.url) {
             currentFetchedImages.push(json.data.image.url);
           }
+          if (json.data.description) {
+            document.getElementById('product-description').value = json.data.description.trim();
+          }
         }
 
         renderPreviewGallery();
-        showToast("Nome e fotos puxados! Digite a descrição desejada.");
+        showToast("Nome, foto e descrição puxados do link!");
         document.getElementById('product-link').value = urlInput;
       } catch (err) {
         showToast("Preencha manualmente se necessário.", "error");
