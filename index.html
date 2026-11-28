@@ -7,8 +7,14 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <script>
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -352,274 +358,314 @@
           </button>
         </div>
 
-        <!-- BARRA DE BOTÕES RÁPIDOS EM ÍCONES -->
-        <div class="grid grid-cols-6 gap-2">
-          <button type="button" onclick="openAdminModalSection('modal-sec-coupon')" class="flex flex-col items-center justify-center p-2.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-xl text-brand-400 transition cursor-pointer shadow-sm" title="Cupom Global">
-            <i class="fa-solid fa-ticket text-base mb-1"></i>
-            <span class="text-[9px] font-semibold text-slate-200">Cupom</span>
+        <!-- ABAS PRINCIPAIS DO PAINEL -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl border border-slate-700">
+          <button type="button" id="tab-btn-cadastro" onclick="switchAdminTab('cadastro')" class="py-2 px-3 rounded-lg text-xs font-bold bg-brand-600 text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-box"></i> Cadastro & Loja
           </button>
-
-          <button type="button" onclick="openAdminModalSection('modal-sec-audit')" class="flex flex-col items-center justify-center p-2.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-xl text-emerald-400 transition cursor-pointer shadow-sm" title="Varredura Loja">
-            <i class="fa-solid fa-magnifying-glass-chart text-base mb-1"></i>
-            <span class="text-[9px] font-semibold text-slate-200">Varredura</span>
-          </button>
-
-          <button type="button" onclick="openAdminModalSection('modal-sec-batch')" class="flex flex-col items-center justify-center p-2.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-xl text-amber-400 transition cursor-pointer shadow-sm" title="Baixa em Lote">
-            <i class="fa-solid fa-layer-group text-base mb-1"></i>
-            <span class="text-[9px] font-semibold text-slate-200">Estoque</span>
-          </button>
-
-          <button type="button" onclick="openAdminModalSection('modal-sec-rocket')" class="flex flex-col items-center justify-center p-2.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-xl text-orange-400 transition cursor-pointer shadow-sm" title="Impulsionar Destaques">
-            <i class="fa-solid fa-rocket text-base mb-1"></i>
-            <span class="text-[9px] font-semibold text-slate-200">Destaques</span>
-          </button>
-
-          <button type="button" onclick="openAdminModalSection('modal-sec-stats')" class="flex flex-col items-center justify-center p-2.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-xl text-sky-400 transition cursor-pointer shadow-sm" title="Relatório de Cliques">
-            <i class="fa-solid fa-chart-line text-base mb-1"></i>
-            <span class="text-[9px] font-semibold text-slate-200">Relatório</span>
-          </button>
-
-          <button type="button" onclick="openAdminModalSection('modal-sec-manage')" class="flex flex-col items-center justify-center p-2.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-xl text-purple-400 transition cursor-pointer shadow-sm" title="Gerenciar Itens">
-            <i class="fa-solid fa-list-check text-base mb-1"></i>
-            <span class="text-[9px] font-semibold text-slate-200">Gerenciar</span>
+          <button type="button" id="tab-btn-pdf" onclick="switchAdminTab('pdf')" class="py-2 px-3 rounded-lg text-xs font-bold bg-transparent text-slate-300 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-file-pdf text-sky-400"></i> Estoque Inteligente (PDF)
           </button>
         </div>
 
-        <!-- SUB-PAINÉIS RETRÁTEIS -->
-        <div id="modal-sec-coupon" class="admin-sub-section hidden p-3.5 bg-slate-900 border border-brand-500/30 rounded-xl space-y-2.5">
+        <!-- ABA 2: ÁREA INTELIGENTE DO PDF (ESTOQUE SELECIONÁVEL) -->
+        <div id="admin-tab-pdf" class="hidden bg-slate-900/90 p-4 rounded-xl border border-sky-500/30 space-y-3">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold text-brand-400 flex items-center gap-1.5"><i class="fa-solid fa-ticket"></i> Renovação Global de Cupom</h4>
-            <button type="button" onclick="closeAdminSubSections()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <p class="text-[10px] text-slate-300">Renove o cupom de todos os produtos ou marque "Sem cupom" para remover de todos:</p>
-          <form id="form-global-coupon" class="space-y-2">
-            <label class="flex items-center gap-2 text-[11px] text-amber-300 font-semibold cursor-pointer bg-slate-800/80 p-2 rounded-lg border border-slate-700">
-              <input type="checkbox" id="global-coupon-none" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 cursor-pointer">
-              <span>Nenhum / Sem cupom (pedir desconto via WhatsApp)</span>
-            </label>
-            <div id="global-coupon-fields" class="space-y-2">
-              <input type="text" id="global-coupon-code" value="CLIENTEVIPS" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white uppercase" placeholder="Novo Cupom">
-              <input type="number" id="global-coupon-days" min="1" value="30" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" placeholder="Validade em dias">
-            </div>
-            <button type="submit" class="w-full py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-bold transition">Aplicar em Todos</button>
-          </form>
-        </div>
-
-        <div id="modal-sec-audit" class="admin-sub-section hidden p-3.5 bg-slate-900 border border-emerald-500/30 rounded-xl space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold text-emerald-400 flex items-center gap-1.5"><i class="fa-solid fa-magnifying-glass-chart"></i> Varredura (ora_et_labora)</h4>
-            <button type="button" onclick="closeAdminSubSections()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <p class="text-[10px] text-slate-300">Audite seus produtos cadastrados comparando com a sua loja oficial:</p>
-          <button type="button" onclick="runAdminStoreAudit()" class="w-full py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition">Verificar Atualizações</button>
-        </div>
-
-        <div id="modal-sec-batch" class="admin-sub-section hidden p-3.5 bg-slate-900 border border-amber-500/30 rounded-xl space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold text-amber-400 flex items-center gap-1.5"><i class="fa-solid fa-layer-group"></i> Baixa Global em Lote</h4>
-            <button type="button" onclick="closeAdminSubSections()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <p class="text-[10px] text-slate-300">Dê baixa no estoque de todos os produtos simultaneamente:</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="decreaseAllProductsUsage(1)" class="py-1.5 px-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold transition">Baixa -1 em Todos</button>
-            <button type="button" onclick="openCustomBatchModal()" class="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold transition">Outra Qtd</button>
-          </div>
-        </div>
-
-        <div id="modal-sec-rocket" class="admin-sub-section hidden p-3.5 bg-slate-900 border border-orange-500/30 rounded-xl space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold text-orange-400 flex items-center gap-1.5"><i class="fa-solid fa-rocket"></i> Impulsionar Destaques</h4>
-            <button type="button" onclick="closeAdminSubSections()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <p class="text-[10px] text-slate-300">Marque rapidamente os produtos para aparecerem no topo com o selo de destaque:</p>
-          <div id="rocket-products-list" class="space-y-1.5 max-h-40 overflow-y-auto no-scrollbar"></div>
-        </div>
-
-        <div id="modal-sec-stats" class="admin-sub-section hidden p-3.5 bg-slate-900 border border-sky-500/30 rounded-xl space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold text-sky-400 flex items-center gap-1.5"><i class="fa-solid fa-chart-line"></i> Relatório de Cliques nos Links</h4>
-            <button type="button" onclick="closeAdminSubSections()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <p class="text-[10px] text-slate-300">Descubra quais produtos os clientes mais estão clicando:</p>
-          <div id="stats-products-list" class="space-y-1.5 max-h-40 overflow-y-auto no-scrollbar"></div>
-        </div>
-
-        <div id="modal-sec-manage" class="admin-sub-section hidden p-3.5 bg-slate-900 border border-purple-500/30 rounded-xl space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold text-purple-400 flex items-center gap-1.5"><i class="fa-solid fa-list-check"></i> Gerenciar / Excluir Produtos</h4>
-            <button type="button" onclick="closeAdminSubSections()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <div id="admin-products-list" class="space-y-2 max-h-48 overflow-y-auto no-scrollbar"></div>
-        </div>
-
-        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700/80 space-y-4">
-          <h3 id="form-prod-title" class="text-sm font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-box text-brand-500"></i> Cadastrar Novo Produto
-          </h3>
-
-          <div class="p-3 bg-slate-800/80 rounded-xl border border-amber-500/30 space-y-2">
-            <label class="block text-xs font-bold text-amber-400">
-              Atalho por Código da Revista (Gera Link da Loja)
-            </label>
-            <div class="flex gap-2">
-              <input type="text" id="revista-prod-code" placeholder="Ex: 264620" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
-              <button type="button" onclick="generateLinkFromMagazineCode()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-slate-950 rounded-xl text-xs font-bold transition flex-shrink-0 cursor-pointer">
-                Gerar Link
-              </button>
-            </div>
-            <p class="text-[10px] text-slate-400">Gera o link de busca na sua loja com o código.</p>
+            <h3 class="text-sm font-bold text-sky-400 flex items-center gap-2">
+              <i class="fa-solid fa-layer-group"></i> Estoque Extraído do PDF (Pág. 1 ao Fim)
+            </h3>
+            <span id="pdf-selected-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">0 selecionados</span>
           </div>
 
-          <div class="p-3 bg-slate-800/80 rounded-xl border border-brand-500/30 space-y-2">
-            <label class="block text-xs font-bold text-brand-400 flex items-center gap-1.5">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> Importar Rápido via Link (Puxa Nome, Foto e Descrição)
-            </label>
-            <div class="flex gap-2">
-              <input type="url" id="auto-import-link" placeholder="Cole o link do produto aqui..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-brand-500">
-              <button type="button" id="btn-fetch-link" onclick="fetchProductFromLink()" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold transition flex-shrink-0 flex items-center gap-1 cursor-pointer">
-                <i class="fa-solid fa-download"></i> Puxar
-              </button>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Suba o PDF da revista uma vez. O sistema lê da primeira à última página e organiza os itens como um <strong>estoque de seleção</strong> para você enviar ao cadastro e colar o link do produto.
+          </p>
+
+          <input type="file" id="pdf-smart-file" accept="application/pdf,.pdf" onchange="processSmartPdfStock(this)" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-600 file:text-white hover:file:bg-sky-500 cursor-pointer">
+          <p id="pdf-smart-status" class="text-[10px] text-slate-400">Nenhum PDF processado ainda.</p>
+
+          <div id="pdf-stock-actions" class="hidden flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleSelectAllPdfStock(true)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-[10px] font-semibold border border-slate-700 cursor-pointer">Marcar Todos</button>
+              <button type="button" onclick="toggleSelectAllPdfStock(false)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[10px] font-semibold border border-slate-700 cursor-pointer">Limpar</button>
             </div>
-            <p class="text-[10px] text-slate-400">Puxa automaticamente nome, foto e descrição do link; você também pode adicionar mais fotos ou editar na hora.</p>
-          </div>
-
-          <form id="form-product" class="space-y-4">
-            <input type="hidden" id="product-id">
-            <input type="hidden" id="fetched-image-url">
-            <input type="hidden" id="product-validity-days" value="30">
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Nome do Produto *</label>
-              <input type="text" id="product-name" required placeholder="Ex: Desodorante Perfume Essencial" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Categoria Natura *</label>
-              <select id="product-category" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
-                <option value="Perfumaria Masculino">Perfumaria Masculino</option>
-                <option value="Perfumaria Feminino">Perfumaria Feminino</option>
-                <option value="Corpo e Banho">Corpo e Banho</option>
-                <option value="Cabelos">Cabelos</option>
-                <option value="Maquiagem">Maquiagem</option>
-                <option value="Rosto">Rosto</option>
-                <option value="Infantil">Infantil</option>
-              </select>
-            </div>
-
-            <div class="flex items-center gap-2 pt-1">
-              <input type="checkbox" id="product-featured" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-brand-600 focus:ring-brand-500 cursor-pointer">
-              <label for="product-featured" class="text-xs font-medium text-slate-300 cursor-pointer">
-                🔥 Marcar como Produto em Destaque / Mais Vendido
-              </label>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Adicionar Múltiplas Fotos Manualmente (Opcional)</label>
-              <input type="file" id="product-image-file" accept="image/*" multiple onchange="handleManualProductImages(this)" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-slate-200 hover:file:bg-slate-600 cursor-pointer">
-            </div>
-
-            <div id="preview-container" class="hidden">
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Fotos do Produto (Clique no X para apagar indesejadas):</label>
-              <div id="preview-gallery" class="flex items-center gap-3 overflow-x-auto py-2 no-scrollbar"></div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Descrição do Produto (Puxada pelo link ou editável)</label>
-              <textarea id="product-description" rows="3" placeholder="Ao clicar em Puxar no link, a descrição aparece aqui automaticamente..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500"></textarea>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Link do Produto (Afiliado / Loja)</label>
-                <input type="url" id="product-link" placeholder="https://..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Cupom de Desconto (Opcional)</label>
-                <input type="text" id="product-code" placeholder="Deixe vazio para pedir no WhatsApp" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
-              </div>
-            </div>
-
-            <div class="flex justify-end gap-2">
-              <button type="button" id="btn-cancel-prod-edit" onclick="resetProductForm()" class="hidden px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-xl text-xs font-medium cursor-pointer">Cancelar Edição</button>
-              <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold shadow-md transition cursor-pointer">
-                Salvar Produto
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <div class="pt-4 border-t border-slate-700/60 space-y-4">
-          <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-            <i class="fa-solid fa-sliders text-brand-500"></i> Personalizar Capa e Loja Oficial
-          </h3>
-
-          <form id="form-profile" class="space-y-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Nome / Título da Loja</label>
-              <input type="text" id="profile-title" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Biografia / Descrição da Loja</label>
-              <textarea id="profile-bio" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500"></textarea>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-brand-400 mb-1">Link da Loja Oficial</label>
-              <input type="url" id="profile-store-link" placeholder="https://www.minhaloja.natura.com/..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
-            </div>
-
-            <!-- SELO SÓBRIO DE CAMPANHA NO BANNER -->
-            <div class="p-3.5 bg-slate-900 rounded-xl border border-slate-700/80 space-y-3">
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-200 cursor-pointer">
-                <input type="checkbox" id="profile-promo-active" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-brand-600 focus:ring-brand-500 cursor-pointer">
-                <span>Exibir selo de campanha no banner</span>
-              </label>
-
-              <div>
-                <label class="block text-[11px] font-medium text-slate-300 mb-1">Campanha ou Data Especial</label>
-                <input type="text" id="profile-promo-text" oninput="applySmartPromoPreset(this.value)" placeholder="Ex: Black Friday, Dia dos Pais, Dia dos Namorados..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-brand-500">
-                <p id="promo-smart-hint" class="text-[10px] text-slate-400 mt-1">Ao digitar a campanha, o sistema ajusta o acabamento sóbrio automaticamente.</p>
-              </div>
-
-              <div>
-                <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Acabamento do Selo</label>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="promo-style-selector">
-                  <button type="button" data-style="editorial" onclick="selectPromoStyle('editorial')" class="promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-200 border border-slate-600 cursor-pointer">
-                    Editorial
-                  </button>
-                  <button type="button" data-style="black" onclick="selectPromoStyle('black')" class="promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-amber-200 border border-slate-700 cursor-pointer">
-                    Campanha Black
-                  </button>
-                  <button type="button" data-style="comemorativa" onclick="selectPromoStyle('comemorativa')" class="promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-rose-200 border border-slate-700 cursor-pointer">
-                    Data Especial
-                  </button>
-                  <button type="button" data-style="destaque" onclick="selectPromoStyle('destaque')" class="promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-emerald-200 border border-slate-700 cursor-pointer">
-                    Linha Ativa
-                  </button>
-                </div>
-                <input type="hidden" id="profile-promo-style" value="editorial">
-              </div>
-
-              <p class="text-[10px] text-slate-400">Marque e salve para mostrar no banner; desmarque e salve para ocultar.</p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Foto da Capa</label>
-                <input type="file" id="profile-cover-file" accept="image/*" class="w-full text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:bg-slate-700 file:text-slate-200 cursor-pointer">
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Logo da Loja</label>
-                <input type="file" id="profile-logo-file" accept="image/*" class="w-full text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:bg-slate-700 file:text-slate-200 cursor-pointer">
-              </div>
-            </div>
-
-            <button type="submit" class="w-full py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-bold transition cursor-pointer">
-              Salvar Perfil e Link da Loja
+            <button type="button" onclick="sendSelectedPdfStockToForm()" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-bold shadow cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-right"></i> Enviar Selecionados p/ Cadastro
             </button>
-          </form>
+          </div>
+
+          <div id="pdf-stock-list" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar pt-1">
+            <p class="text-xs text-slate-500 text-center py-4">Envie um PDF acima para montar a lista de estoque.</p>
+          </div>
+        </div>
+
+        <!-- ABA 1: CADASTRO, FERRAMENTAS E LOJA -->
+        <div id="admin-tab-cadastro" class="space-y-4">
+          <!-- BARRA DE BOTÕES RÁPIDOS EM ÍCONES -->
+          <div class="grid grid-cols-6 gap-2">
+            <button type="button" onclick="openAdminModalSection('modal-sec-coupon')" class="flex flex-col items-center justify-center p-2.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-xl text-brand-400 transition cursor-pointer shadow-sm" title="Cupom Global">
+              <i class="fa-solid fa-ticket text-base mb-1"></i>
+              <span class="text-[9px] font-semibold text-slate-200">Cupom</span>
+            </button>
+
+            <button type="button" onclick="openAdminModalSection('modal-sec-audit')" class="flex flex-col items-center justify-center p-2.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-xl text-emerald-400 transition cursor-pointer shadow-sm" title="Varredura Loja">
+              <i class="fa-solid fa-magnifying-glass-chart text-base mb-1"></i>
+              <span class="text-[9px] font-semibold text-slate-200">Varredura</span>
+            </button>
+
+            <button type="button" onclick="openAdminModalSection('modal-sec-batch')" class="flex flex-col items-center justify-center p-2.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-xl text-amber-400 transition cursor-pointer shadow-sm" title="Baixa em Lote">
+              <i class="fa-solid fa-layer-group text-base mb-1"></i>
+              <span class="text-[9px] font-semibold text-slate-200">Estoque</span>
+            </button>
+
+            <button type="button" onclick="openAdminModalSection('modal-sec-rocket')" class="flex flex-col items-center justify-center p-2.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-xl text-orange-400 transition cursor-pointer shadow-sm" title="Impulsionar Destaques">
+              <i class="fa-solid fa-rocket text-base mb-1"></i>
+              <span class="text-[9px] font-semibold text-slate-200">Destaques</span>
+            </button>
+
+            <button type="button" onclick="openAdminModalSection('modal-sec-stats')" class="flex flex-col items-center justify-center p-2.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-xl text-sky-400 transition cursor-pointer shadow-sm" title="Relatório de Cliques">
+              <i class="fa-solid fa-chart-line text-base mb-1"></i>
+              <span class="text-[9px] font-semibold text-slate-200">Relatório</span>
+            </button>
+
+            <button type="button" onclick="openAdminModalSection('modal-sec-manage')" class="flex flex-col items-center justify-center p-2.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 rounded-xl text-purple-400 transition cursor-pointer shadow-sm" title="Gerenciar Itens">
+              <i class="fa-solid fa-list-check text-base mb-1"></i>
+              <span class="text-[9px] font-semibold text-slate-200">Gerenciar</span>
+            </button>
+          </div>
+
+          <!-- SUB-PAINÉIS RETRÁTEIS -->
+          <div id="modal-sec-coupon" class="admin-sub-section hidden p-3.5 bg-slate-900 border border-brand-500/30 rounded-xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-brand-400 flex items-center gap-1.5"><i class="fa-solid fa-ticket"></i> Renovação Global de Cupom</h4>
+              <button type="button" onclick="closeAdminSubSections()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-[10px] text-slate-300">Renove o cupom de todos os produtos ou marque "Sem cupom" para remover de todos:</p>
+            <form id="form-global-coupon" class="space-y-2">
+              <label class="flex items-center gap-2 text-[11px] text-amber-300 font-semibold cursor-pointer bg-slate-800/80 p-2 rounded-lg border border-slate-700">
+                <input type="checkbox" id="global-coupon-none" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 cursor-pointer">
+                <span>Nenhum / Sem cupom (pedir desconto via WhatsApp)</span>
+              </label>
+              <div id="global-coupon-fields" class="space-y-2">
+                <input type="text" id="global-coupon-code" value="CLIENTEVIPS" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white uppercase" placeholder="Novo Cupom">
+                <input type="number" id="global-coupon-days" min="1" value="30" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" placeholder="Validade em dias">
+              </div>
+              <button type="submit" class="w-full py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-bold transition">Aplicar em Todos</button>
+            </form>
+          </div>
+
+          <div id="modal-sec-audit" class="admin-sub-section hidden p-3.5 bg-slate-900 border border-emerald-500/30 rounded-xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-emerald-400 flex items-center gap-1.5"><i class="fa-solid fa-magnifying-glass-chart"></i> Varredura (ora_et_labora)</h4>
+              <button type="button" onclick="closeAdminSubSections()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-[10px] text-slate-300">Audite seus produtos cadastrados comparando com a sua loja oficial:</p>
+            <button type="button" onclick="runAdminStoreAudit()" class="w-full py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition">Verificar Atualizações</button>
+          </div>
+
+          <div id="modal-sec-batch" class="admin-sub-section hidden p-3.5 bg-slate-900 border border-amber-500/30 rounded-xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-amber-400 flex items-center gap-1.5"><i class="fa-solid fa-layer-group"></i> Baixa Global em Lote</h4>
+              <button type="button" onclick="closeAdminSubSections()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-[10px] text-slate-300">Dê baixa no estoque de todos os produtos simultaneamente:</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="decreaseAllProductsUsage(1)" class="py-1.5 px-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold transition">Baixa -1 em Todos</button>
+              <button type="button" onclick="openCustomBatchModal()" class="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold transition">Outra Qtd</button>
+            </div>
+          </div>
+
+          <div id="modal-sec-rocket" class="admin-sub-section hidden p-3.5 bg-slate-900 border border-orange-500/30 rounded-xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-orange-400 flex items-center gap-1.5"><i class="fa-solid fa-rocket"></i> Impulsionar Destaques</h4>
+              <button type="button" onclick="closeAdminSubSections()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-[10px] text-slate-300">Marque rapidamente os produtos para aparecerem no topo com o selo de destaque:</p>
+            <div id="rocket-products-list" class="space-y-1.5 max-h-40 overflow-y-auto no-scrollbar"></div>
+          </div>
+
+          <div id="modal-sec-stats" class="admin-sub-section hidden p-3.5 bg-slate-900 border border-sky-500/30 rounded-xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-sky-400 flex items-center gap-1.5"><i class="fa-solid fa-chart-line"></i> Relatório de Cliques nos Links</h4>
+              <button type="button" onclick="closeAdminSubSections()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-[10px] text-slate-300">Descubra quais produtos os clientes mais estão clicando:</p>
+            <div id="stats-products-list" class="space-y-1.5 max-h-40 overflow-y-auto no-scrollbar"></div>
+          </div>
+
+          <div id="modal-sec-manage" class="admin-sub-section hidden p-3.5 bg-slate-900 border border-purple-500/30 rounded-xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-purple-400 flex items-center gap-1.5"><i class="fa-solid fa-list-check"></i> Gerenciar / Excluir Produtos</h4>
+              <button type="button" onclick="closeAdminSubSections()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="admin-products-list" class="space-y-2 max-h-48 overflow-y-auto no-scrollbar"></div>
+          </div>
+
+          <div id="pdf-queue-banner" class="hidden p-3 bg-sky-500/10 border border-sky-500/30 rounded-xl flex items-center justify-between gap-2">
+            <div class="text-xs text-sky-200">
+              <span class="font-bold">Fila do PDF:</span> <span id="pdf-queue-count-text">0</span> item(ns) pendente(s). Cole o link do produto e clique em Puxar.
+            </div>
+            <button type="button" onclick="loadNextQueuedPdfItem()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-[11px] font-bold cursor-pointer flex-shrink-0">
+              Próximo Item
+            </button>
+          </div>
+
+          <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700/80 space-y-4">
+            <h3 id="form-prod-title" class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-box text-brand-500"></i> Cadastrar Novo Produto
+            </h3>
+
+            <div class="p-3 bg-slate-800/80 rounded-xl border border-brand-500/30 space-y-2">
+              <label class="block text-xs font-bold text-brand-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Importar Rápido via Link (Puxa Nome, Foto e Descrição)
+              </label>
+              <div class="flex gap-2">
+                <input type="url" id="auto-import-link" oninput="handleAutoLinkPaste(this.value)" placeholder="Cole o link do produto aqui..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-brand-500">
+                <button type="button" id="btn-fetch-link" onclick="fetchProductFromLink()" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold transition flex-shrink-0 flex items-center gap-1 cursor-pointer">
+                  <i class="fa-solid fa-download"></i> Puxar
+                </button>
+              </div>
+              <p class="text-[10px] text-slate-400">Cole o link do produto e clique em Puxar para trazer nome, foto e descrição automaticamente.</p>
+            </div>
+
+            <form id="form-product" class="space-y-4">
+              <input type="hidden" id="product-id">
+              <input type="hidden" id="fetched-image-url">
+              <input type="hidden" id="product-validity-days" value="30">
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Nome do Produto *</label>
+                <input type="text" id="product-name" required placeholder="Ex: Desodorante Perfume Essencial" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Categoria Natura *</label>
+                <select id="product-category" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
+                  <option value="Perfumaria Masculino">Perfumaria Masculino</option>
+                  <option value="Perfumaria Feminino">Perfumaria Feminino</option>
+                  <option value="Corpo e Banho">Corpo e Banho</option>
+                  <option value="Cabelos">Cabelos</option>
+                  <option value="Maquiagem">Maquiagem</option>
+                  <option value="Rosto">Rosto</option>
+                  <option value="Infantil">Infantil</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <input type="checkbox" id="product-featured" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-brand-600 focus:ring-brand-500 cursor-pointer">
+                <label for="product-featured" class="text-xs font-medium text-slate-300 cursor-pointer">
+                  🔥 Marcar como Produto em Destaque / Mais Vendido
+                </label>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Adicionar Múltiplas Fotos Manualmente (Opcional)</label>
+                <input type="file" id="product-image-file" accept="image/*" multiple onchange="handleManualProductImages(this)" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-slate-200 hover:file:bg-slate-600 cursor-pointer">
+              </div>
+
+              <div id="preview-container" class="hidden">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Fotos do Produto (Clique no X para apagar indesejadas):</label>
+                <div id="preview-gallery" class="flex items-center gap-3 overflow-x-auto py-2 no-scrollbar"></div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Descrição do Produto (Puxada pelo link ou editável)</label>
+                <textarea id="product-description" rows="3" placeholder="Ao clicar em Puxar no link, a descrição aparece aqui automaticamente..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Link do Produto (Afiliado / Loja)</label>
+                  <input type="url" id="product-link" placeholder="https://..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Cupom de Desconto (Opcional)</label>
+                  <input type="text" id="product-code" placeholder="Deixe vazio para pedir no WhatsApp" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
+                </div>
+              </div>
+
+              <div class="flex justify-end gap-2">
+                <button type="button" id="btn-cancel-prod-edit" onclick="resetProductForm()" class="hidden px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-xl text-xs font-medium cursor-pointer">Cancelar Edição</button>
+                <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold shadow-md transition cursor-pointer">
+                  Salvar Produto
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="pt-4 border-t border-slate-700/60 space-y-4">
+            <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-brand-500"></i> Personalizar Capa e Loja Oficial
+            </h3>
+
+            <form id="form-profile" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Nome / Título da Loja</label>
+                <input type="text" id="profile-title" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Biografia / Descrição da Loja</label>
+                <textarea id="profile-bio" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-brand-400 mb-1">Link da Loja Oficial</label>
+                <input type="url" id="profile-store-link" placeholder="https://www.minhaloja.natura.com/..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
+              </div>
+
+              <!-- SELO SÓBRIO DE CAMPANHA NO BANNER -->
+              <div class="p-3.5 bg-slate-900 rounded-xl border border-slate-700/80 space-y-3">
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-200 cursor-pointer">
+                  <input type="checkbox" id="profile-promo-active" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-brand-600 focus:ring-brand-500 cursor-pointer">
+                  <span>Exibir selo de campanha no banner</span>
+                </label>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-300 mb-1">Campanha ou Data Especial</label>
+                  <input type="text" id="profile-promo-text" oninput="applySmartPromoPreset(this.value)" placeholder="Ex: Black Friday, Dia dos Pais, Dia dos Namorados..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-brand-500">
+                  <p id="promo-smart-hint" class="text-[10px] text-slate-400 mt-1">Ao digitar a campanha, o sistema ajusta o acabamento sóbrio automaticamente.</p>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Acabamento do Selo</label>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="promo-style-selector">
+                    <button type="button" data-style="editorial" onclick="selectPromoStyle('editorial')" class="promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-200 border border-slate-600 cursor-pointer">
+                      Editorial
+                    </button>
+                    <button type="button" data-style="black" onclick="selectPromoStyle('black')" class="promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-amber-200 border border-slate-700 cursor-pointer">
+                      Campanha Black
+                    </button>
+                    <button type="button" data-style="comemorativa" onclick="selectPromoStyle('comemorativa')" class="promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-rose-200 border border-slate-700 cursor-pointer">
+                      Data Especial
+                    </button>
+                    <button type="button" data-style="destaque" onclick="selectPromoStyle('destaque')" class="promo-style-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-emerald-200 border border-slate-700 cursor-pointer">
+                      Linha Ativa
+                    </button>
+                  </div>
+                  <input type="hidden" id="profile-promo-style" value="editorial">
+                </div>
+
+                <p class="text-[10px] text-slate-400">Marque e salve para mostrar no banner; desmarque e salve para ocultar.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Foto da Capa</label>
+                  <input type="file" id="profile-cover-file" accept="image/*" class="w-full text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:bg-slate-700 file:text-slate-200 cursor-pointer">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Logo da Loja</label>
+                  <input type="file" id="profile-logo-file" accept="image/*" class="w-full text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:bg-slate-700 file:text-slate-200 cursor-pointer">
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-bold transition cursor-pointer">
+                Salvar Perfil e Link da Loja
+              </button>
+            </form>
+          </div>
         </div>
 
       </div>
@@ -689,6 +735,10 @@
     };
     let isAuthModeLogin = true;
     let currentFetchedImages = [];
+    let pdfStockItems = [];
+    let pdfSelectedIds = new Set();
+    let pdfQueuedItems = [];
+    let activePdfDraft = null;
 
     let redirectTimer = null;
     let redirectInterval = null;
@@ -726,6 +776,219 @@
       }
       return { style: "editorial", reason: "Acabamento Editorial ativo: discreto e alinhado ao catálogo." };
     }
+
+    window.switchAdminTab = (tabName) => {
+      const btnCad = document.getElementById("tab-btn-cadastro");
+      const btnPdf = document.getElementById("tab-btn-pdf");
+      const tabCad = document.getElementById("admin-tab-cadastro");
+      const tabPdf = document.getElementById("admin-tab-pdf");
+
+      if (tabName === "pdf") {
+        btnPdf.className = "py-2 px-3 rounded-lg text-xs font-bold bg-sky-600 text-white transition cursor-pointer flex items-center justify-center gap-1.5";
+        btnCad.className = "py-2 px-3 rounded-lg text-xs font-bold bg-transparent text-slate-300 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5";
+        tabPdf.classList.remove("hidden");
+        tabCad.classList.add("hidden");
+      } else {
+        btnCad.className = "py-2 px-3 rounded-lg text-xs font-bold bg-brand-600 text-white transition cursor-pointer flex items-center justify-center gap-1.5";
+        btnPdf.className = "py-2 px-3 rounded-lg text-xs font-bold bg-transparent text-slate-300 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5";
+        tabCad.classList.remove("hidden");
+        tabPdf.classList.add("hidden");
+      }
+    };
+
+    function parseStockCandidatesFromPage(pageNum, pageText) {
+      const clean = (pageText || "").replace(/\s+/g, " ").trim();
+      if (!clean) return [];
+
+      const codeMatches = [...clean.matchAll(/\b\d{5,7}\b/g)];
+      const results = [];
+      const seenCodes = new Set();
+
+      for (const m of codeMatches) {
+        const code = m[0];
+        if (seenCodes.has(code)) continue;
+        seenCodes.add(code);
+
+        const idx = m.index || 0;
+        const before = clean.slice(Math.max(0, idx - 90), idx).trim();
+        const after = clean.slice(idx + code.length, Math.min(clean.length, idx + code.length + 140)).trim();
+        const snippet = `${before} ${after}`.replace(/\s+/g, " ").trim();
+
+        const titleParts = (after || before).split(/R\$|\b\d{5,7}\b/).map(s => s.trim()).filter(s => s.length >= 4);
+        const title = (titleParts[0] || `Item Cód. ${code}`).slice(0, 68);
+
+        results.push({
+          id: `p${pageNum}-${code}-${results.length}`,
+          page: pageNum,
+          code,
+          title,
+          description: snippet
+        });
+      }
+
+      if (results.length === 0 && clean.length > 20) {
+        results.push({
+          id: `p${pageNum}-page`,
+          page: pageNum,
+          code: "",
+          title: clean.slice(0, 60),
+          description: clean.slice(0, 200)
+        });
+      }
+
+      return results;
+    }
+
+    window.processSmartPdfStock = async (inputElem) => {
+      const file = inputElem.files && inputElem.files[0];
+      const statusElem = document.getElementById("pdf-smart-status");
+      const listElem = document.getElementById("pdf-stock-list");
+      const actionsElem = document.getElementById("pdf-stock-actions");
+      if (!file) return;
+
+      if (!window.pdfjsLib) {
+        showToast("Leitor de PDF não carregou.", "error");
+        return;
+      }
+
+      if (statusElem) statusElem.innerText = `Lendo "${file.name}" da página 1 até o final...`;
+      showToast("Organizando estoque a partir do PDF...", "success");
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const gathered = [];
+
+        for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+          if (statusElem) statusElem.innerText = `Lendo página ${pageNum} de ${pdfDoc.numPages}...`;
+          const page = await pdfDoc.getPage(pageNum);
+          const content = await page.getTextContent();
+          const pageText = content.items.map(item => item.str || "").join(" ");
+          const items = parseStockCandidatesFromPage(pageNum, pageText);
+          gathered.push(...items);
+        }
+
+        pdfStockItems = gathered;
+        pdfSelectedIds.clear();
+        updatePdfSelectedCounter();
+
+        if (pdfStockItems.length === 0) {
+          actionsElem.classList.add("hidden");
+          listElem.innerHTML = `<p class="text-xs text-amber-300 text-center py-3">Nenhum texto encontrado no PDF. Você pode cadastrar usando o link e múltiplas fotos.</p>`;
+          if (statusElem) statusElem.innerText = `"${file.name}" (${pdfDoc.numPages} pág.) sem texto selecionável.`;
+          return;
+        }
+
+        actionsElem.classList.remove("hidden");
+        if (statusElem) {
+          statusElem.innerText = `"${file.name}": ${pdfDoc.numPages} páginas lidas • ${pdfStockItems.length} itens organizados.`;
+        }
+        renderPdfStockList();
+      } catch (err) {
+        showToast("Erro ao ler PDF: " + err.message, "error");
+        if (statusElem) statusElem.innerText = "Falha ao processar o PDF.";
+      } finally {
+        inputElem.value = "";
+      }
+    };
+
+    function updatePdfSelectedCounter() {
+      const badge = document.getElementById("pdf-selected-count");
+      if (badge) badge.innerText = `${pdfSelectedIds.size} selecionados`;
+    }
+
+    function renderPdfStockList() {
+      const listElem = document.getElementById("pdf-stock-list");
+      if (!listElem) return;
+
+      listElem.innerHTML = pdfStockItems.map(item => {
+        const checked = pdfSelectedIds.has(item.id) ? "checked" : "";
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 bg-slate-800/90 hover:bg-slate-800 rounded-xl border border-slate-700/80 cursor-pointer transition">
+            <input type="checkbox" ${checked} onchange="togglePdfStockItem('${item.id}', this.checked)" class="mt-1 w-4 h-4 rounded bg-slate-900 border-slate-600 text-brand-600 focus:ring-brand-500 cursor-pointer flex-shrink-0">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white truncate">${item.title}</span>
+                <span class="text-[10px] font-semibold text-sky-300 bg-sky-500/10 px-1.5 py-0.5 rounded flex-shrink-0">Pág. ${item.page}</span>
+              </div>
+              ${item.code ? `<span class="text-[10px] font-bold text-amber-400">Cód: ${item.code}</span>` : ''}
+              <p class="text-[10px] text-slate-400 line-clamp-2 mt-0.5">${item.description}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    window.togglePdfStockItem = (itemId, isChecked) => {
+      if (isChecked) pdfSelectedIds.add(itemId);
+      else pdfSelectedIds.delete(itemId);
+      updatePdfSelectedCounter();
+    };
+
+    window.toggleSelectAllPdfStock = (selectAll) => {
+      pdfSelectedIds.clear();
+      if (selectAll) {
+        pdfStockItems.forEach(item => pdfSelectedIds.add(item.id));
+      }
+      updatePdfSelectedCounter();
+      renderPdfStockList();
+    };
+
+    function applyPdfItemToCadastroForm(item) {
+      activePdfDraft = item;
+      document.getElementById("product-name").value = item.title || "";
+      document.getElementById("product-description").value = item.description || "";
+      document.getElementById("product-link").value = "";
+      document.getElementById("auto-import-link").value = "";
+      document.getElementById("auto-import-link").focus();
+    }
+
+    function refreshPdfQueueBanner() {
+      const banner = document.getElementById("pdf-queue-banner");
+      const countText = document.getElementById("pdf-queue-count-text");
+      if (!banner || !countText) return;
+      if (pdfQueuedItems.length > 0) {
+        countText.innerText = `${pdfQueuedItems.length}`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    window.sendSelectedPdfStockToForm = () => {
+      const selected = pdfStockItems.filter(item => pdfSelectedIds.has(item.id));
+      if (selected.length === 0) {
+        showToast("Marque pelo menos um item do estoque do PDF.", "error");
+        return;
+      }
+
+      const [first, ...rest] = selected;
+      pdfQueuedItems = rest;
+      refreshPdfQueueBanner();
+      window.switchAdminTab("cadastro");
+      applyPdfItemToCadastroForm(first);
+      showToast(`${selected.length} item(ns) enviado(s)! Cole o link do produto e clique em Puxar.`);
+    };
+
+    window.loadNextQueuedPdfItem = () => {
+      if (pdfQueuedItems.length === 0) {
+        refreshPdfQueueBanner();
+        showToast("Fila do PDF concluída!");
+        return;
+      }
+      const [nextItem, ...remaining] = pdfQueuedItems;
+      pdfQueuedItems = remaining;
+      refreshPdfQueueBanner();
+      applyPdfItemToCadastroForm(nextItem);
+      showToast(`Carregado: ${nextItem.title}`);
+    };
+
+    window.handleAutoLinkPaste = (val) => {
+      const trimmed = (val || "").trim();
+      if (trimmed && /^https?:\/\//i.test(trimmed)) {
+        document.getElementById("product-link").value = trimmed;
+      }
+    };
 
     window.selectPromoStyle = (styleName) => {
       const validStyle = PROMO_STYLE_CONFIG[styleName] ? styleName : "editorial";
@@ -797,26 +1060,6 @@
     window.openWhatsAppFromTimer = () => {
       window.cancelRedirectTimer();
       window.requestCouponWhatsApp(pendingTimerItemName);
-    };
-
-    window.generateLinkFromMagazineCode = () => {
-      const codeInput = document.getElementById('revista-prod-code');
-      const code = (codeInput ? codeInput.value : '').trim();
-      if (!code) {
-        showToast("Digite o código do produto da revista!", "error");
-        return;
-      }
-      const baseStore = (profileData && profileData.storeLink)
-        ? profileData.storeLink.replace(/\/+$/, '')
-        : OFFICIAL_NATURA_STORE;
-      const searchUrl = `${baseStore}?q=${encodeURIComponent(code)}`;
-      const linkField = document.getElementById('product-link');
-      const nameField = document.getElementById('product-name');
-      if (linkField) linkField.value = searchUrl;
-      if (nameField && !nameField.value.trim()) {
-        nameField.value = `Produto Natura (Cód. ${code})`;
-      }
-      showToast(`Link gerado para o código ${code}!`);
     };
 
     window.openAdminModalSection = (sectionId) => {
@@ -1166,7 +1409,7 @@
         return;
       }
 
-      showToast("Buscando nome, foto e descrição do produto...", "success");
+      showToast("Buscando dados do produto...", "success");
       try {
         const response = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(urlInput)}&prerender=true`);
         const json = await response.json();
@@ -1186,7 +1429,7 @@
         }
 
         renderPreviewGallery();
-        showToast("Nome, foto e descrição puxados do link!");
+        showToast("Dados puxados do link!");
         document.getElementById('product-link').value = urlInput;
       } catch (err) {
         showToast("Preencha manualmente se necessário.", "error");
@@ -1450,6 +1693,7 @@
     window.resetProductForm = () => {
       document.getElementById('form-product').reset();
       currentFetchedImages = [];
+      activePdfDraft = null;
       document.getElementById('preview-gallery').innerHTML = "";
       document.getElementById('preview-container').classList.add('hidden');
       document.getElementById('product-id').value = "";
@@ -1461,6 +1705,7 @@
     window.openEditProductModal = (prodId) => {
       const prod = productsList.find(p => p.id === prodId);
       if (!prod) return;
+      window.switchAdminTab("cadastro");
       closeAdminSubSections();
       document.getElementById('product-id').value = prod.id;
       document.getElementById('product-name').value = prod.name || "";
@@ -1504,6 +1749,9 @@
           showToast("Produto cadastrado!");
         }
         resetProductForm();
+        if (pdfQueuedItems.length > 0) {
+          window.loadNextQueuedPdfItem();
+        }
       } catch (err) { showToast("Erro: " + err.message, "error"); }
     };
 
