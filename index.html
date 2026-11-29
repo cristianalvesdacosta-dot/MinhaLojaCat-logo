@@ -170,7 +170,7 @@
             <h3 class="text-[11px] font-extrabold text-amber-300 uppercase tracking-wider">Ofertas da Semana</h3>
           </div>
           <span class="text-[10px] font-medium text-slate-400">
-            Toque p/ ampliar
+            Toque p/ abrir
           </span>
         </div>
 
@@ -221,7 +221,7 @@
     <span class="text-[11px] font-bold whitespace-nowrap pr-0.5">Compartilhar</span>
   </a>
 
-  <!-- MODAL VISUALIZADOR DE ENCARTE APENAS COM VALIDADE E BOTÃO FECHAR -->
+  <!-- MODAL VISUALIZADOR DE ENCARTE COM PINS CLICÁVEIS E LINK DIRETO DA LOJA -->
   <div id="modal-insert-viewer" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/90 backdrop-blur-md hidden">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl relative">
       <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950/70 gap-3">
@@ -232,9 +232,16 @@
       </div>
 
       <div class="overflow-y-auto p-4 space-y-4 flex-1">
-        <div class="w-full flex items-center justify-center bg-slate-950 rounded-xl border border-slate-800 p-2">
-          <img id="insert-viewer-img" src="" alt="Encarte" class="w-full h-auto max-h-[62vh] object-contain rounded-lg">
+        <div class="w-full flex flex-col items-center justify-center bg-slate-950 rounded-xl border border-slate-800 p-2">
+          <div id="insert-viewer-stage" class="relative inline-block max-w-full select-none">
+            <img id="insert-viewer-img" src="" alt="Encarte" class="block w-full h-auto max-h-[60vh] object-contain rounded-lg">
+            <div id="insert-viewer-pins" class="absolute inset-0"></div>
+          </div>
+          <p id="insert-pins-hint" class="hidden text-[11px] text-amber-300/90 mt-2 text-center font-medium">
+            <i class="fa-solid fa-cart-shopping mr-1"></i> Toque no botão do produto na imagem para ir direto para ele na loja!
+          </p>
         </div>
+
         <div id="insert-viewer-desc" class="text-xs sm:text-sm text-slate-200 bg-slate-800/70 border border-slate-700/80 rounded-xl p-3.5 leading-relaxed whitespace-pre-line"></div>
       </div>
 
@@ -242,9 +249,9 @@
         <button type="button" onclick="closeInsertViewer()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold border border-slate-700 transition cursor-pointer">
           Fechar e Continuar Vendo
         </button>
-        <button type="button" id="insert-viewer-wa-btn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-          <i class="fa-brands fa-whatsapp text-sm"></i> Aproveitar no WhatsApp
-        </button>
+        <a id="insert-viewer-store-link" href="https://www.minhaloja.natura.com/consultoria/ora_et_labora" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow transition">
+          <i class="fa-solid fa-store text-sm"></i> Ir para a Loja
+        </a>
       </div>
     </div>
   </div>
@@ -362,7 +369,7 @@
         </div>
 
         <div class="space-y-4">
-          <!-- GERENCIADOR DE ENCARTES PROMOCIONAIS (COM EDIÇÃO E EXCLUSÃO) -->
+          <!-- GERENCIADOR DE ENCARTES PROMOCIONAIS + LINKS ARRASTÁVEIS NA IMAGEM -->
           <div id="insert-manager-box" class="bg-slate-900/90 p-4 rounded-xl border border-amber-500/30 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <h3 id="form-insert-title" class="text-sm font-bold text-amber-300 flex items-center gap-2">
@@ -394,6 +401,11 @@
                 <textarea id="insert-description" rows="2" placeholder="Digite a descrição da promoção..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"></textarea>
               </div>
 
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Link Principal do Encarte (Opcional — se vazio, usa o link da Loja)</label>
+                <input type="url" id="insert-store-link" placeholder="https://www.minhaloja.natura.com/..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
+              </div>
+
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 mb-1">Data Início *</label>
@@ -403,6 +415,37 @@
                   <label class="block text-xs font-semibold text-slate-300 mb-1">Data Fim (Apaga no dia seguinte) *</label>
                   <input type="date" id="insert-valid-until" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
                 </div>
+              </div>
+
+              <!-- ADICIONAR LINKS EM CIMA DA IMAGEM DO ENCARTE E ARRASTAR -->
+              <div class="p-3 bg-slate-950/90 rounded-xl border border-amber-500/25 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-cart-plus"></i> Links em Produtos na Imagem
+                  </span>
+                  <span class="text-[10px] text-slate-400">Arraste o botão p/ o item</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input type="text" id="pin-label-input" placeholder="Nome curto (ex: Essencial)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
+                  <input type="url" id="pin-url-input" placeholder="Link direto do produto (https://...)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
+                </div>
+
+                <button type="button" onclick="addInsertPin()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold rounded-xl text-xs border border-amber-500/40 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                  <i class="fa-solid fa-plus"></i> Adicionar Link na Imagem
+                </button>
+
+                <div id="editor-pin-stage-wrap" class="hidden pt-1">
+                  <p class="text-[10px] text-slate-300 mb-1.5">Arraste cada botãozinho para cima do produto correspondente:</p>
+                  <div class="w-full flex justify-center bg-slate-900 rounded-xl border border-slate-800 p-2">
+                    <div id="editor-pin-stage" class="relative inline-block max-w-full select-none">
+                      <img id="editor-pin-img" src="" alt="Posicionar links" class="block max-h-72 w-auto max-w-full object-contain rounded-lg">
+                      <div id="editor-pin-layer" class="absolute inset-0"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="editor-pins-list" class="space-y-1.5"></div>
               </div>
 
               <button type="submit" id="btn-save-insert" class="w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 font-extrabold rounded-xl text-xs shadow-md transition cursor-pointer">
@@ -740,6 +783,7 @@
     let isAuthModeLogin = true;
     let currentFetchedImages = [];
     let currentInsertImageDataUrl = "";
+    let currentInsertPins = [];
 
     let redirectTimer = null;
     let redirectInterval = null;
@@ -774,6 +818,10 @@
         .trim();
     }
 
+    function getStoreUrl() {
+      return (profileData.storeLink || "").trim() || OFFICIAL_NATURA_STORE;
+    }
+
     function initDefaultInsertDates() {
       const fromInput = document.getElementById("insert-valid-from");
       const untilInput = document.getElementById("insert-valid-until");
@@ -783,9 +831,13 @@
     }
 
     function syncStoreLinks() {
-      const targetUrl = (profileData.storeLink || "").trim() || OFFICIAL_NATURA_STORE;
+      const targetUrl = getStoreUrl();
       const storeBtn = document.getElementById('btn-visitar-loja');
       if (storeBtn) storeBtn.href = targetUrl;
+      const modalStoreBtn = document.getElementById('insert-viewer-store-link');
+      if (modalStoreBtn && !modalStoreBtn.dataset.customHref) {
+        modalStoreBtn.href = targetUrl;
+      }
     }
 
     function detectSmartPromoStyle(text) {
@@ -879,7 +931,7 @@
       window.requestCouponWhatsApp(pendingTimerItemName);
     };
 
-    /* ================= ENCARTES COM VALIDADE POR DATA, EDIÇÃO E EXCLUSÃO ================= */
+    /* ================= ENCARTES COM VALIDADE, LINK DIRETO E PINS ARRASTÁVEIS ================= */
     function isInsertActiveByDate(ins) {
       const todayStr = getLocalDateStr();
       const fromStr = (ins.validFromDate || "").slice(0, 10);
@@ -927,6 +979,129 @@
       });
     }
 
+    function syncEditorPinStage() {
+      const wrap = document.getElementById("editor-pin-stage-wrap");
+      const img = document.getElementById("editor-pin-img");
+      const layer = document.getElementById("editor-pin-layer");
+      const list = document.getElementById("editor-pins-list");
+      if (!wrap || !img || !layer || !list) return;
+
+      if (!currentInsertImageDataUrl) {
+        wrap.classList.add("hidden");
+        layer.innerHTML = "";
+        list.innerHTML = "";
+        return;
+      }
+
+      wrap.classList.remove("hidden");
+      img.src = currentInsertImageDataUrl;
+
+      layer.innerHTML = currentInsertPins.map((pin, idx) => {
+        const xPct = typeof pin.x === "number" ? pin.x : 50;
+        const yPct = typeof pin.y === "number" ? pin.y : 50;
+        const label = sanitizePlainText(pin.label) || `Produto ${idx + 1}`;
+        return `
+          <button type="button"
+                  data-pin-index="${idx}"
+                  onpointerdown="startDragInsertPin(event, ${idx})"
+                  style="left: ${xPct}%; top: ${yPct}%; transform: translate(-50%, -50%); touch-action: none;"
+                  class="absolute z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[10px] shadow-lg border border-white/70 cursor-grab active:cursor-grabbing whitespace-nowrap">
+            <i class="fa-solid fa-cart-shopping text-[9px]"></i>
+            <span>${label}</span>
+          </button>
+        `;
+      }).join("");
+
+      if (currentInsertPins.length === 0) {
+        list.innerHTML = '<p class="text-[10px] text-slate-400">Nenhum link de produto adicionado neste encarte ainda.</p>';
+      } else {
+        list.innerHTML = currentInsertPins.map((pin, idx) => {
+          const label = sanitizePlainText(pin.label) || `Produto ${idx + 1}`;
+          return `
+            <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-[11px] font-bold text-amber-300 block truncate">${label}</span>
+                <span class="text-[10px] text-slate-400 block truncate">${pin.url}</span>
+              </div>
+              <button type="button" onclick="removeInsertPin(${idx})" class="px-2 py-1 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg text-[10px] font-bold border border-red-500/30 flex-shrink-0 cursor-pointer" title="Remover botão">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    window.addInsertPin = () => {
+      if (!currentInsertImageDataUrl) {
+        showToast("Suba a imagem do encarte primeiro.", "error");
+        return;
+      }
+      const labelInput = document.getElementById("pin-label-input");
+      const urlInput = document.getElementById("pin-url-input");
+      const label = sanitizePlainText(labelInput.value) || `Item ${currentInsertPins.length + 1}`;
+      const rawUrl = (urlInput.value || "").trim();
+
+      if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+        showToast("Cole um link válido (começando com https://).", "error");
+        return;
+      }
+
+      const offsetStep = (currentInsertPins.length % 4) * 10;
+      currentInsertPins.push({
+        label,
+        url: rawUrl,
+        x: Math.min(82, 22 + offsetStep),
+        y: Math.min(82, 24 + offsetStep)
+      });
+
+      labelInput.value = "";
+      urlInput.value = "";
+      syncEditorPinStage();
+      showToast(`Botão "${label}" criado! Arraste até o produto na imagem.`);
+    };
+
+    window.removeInsertPin = (idx) => {
+      currentInsertPins.splice(idx, 1);
+      syncEditorPinStage();
+    };
+
+    window.startDragInsertPin = (event, pinIndex) => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const stage = document.getElementById("editor-pin-stage");
+      const pinElem = event.currentTarget;
+      if (!stage || !pinElem) return;
+
+      const updatePosition = (clientX, clientY) => {
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const relX = ((clientX - rect.left) / rect.width) * 100;
+        const relY = ((clientY - rect.top) / rect.height) * 100;
+        const clampedX = Math.max(8, Math.min(92, Number(relX.toFixed(1))));
+        const clampedY = Math.max(8, Math.min(92, Number(relY.toFixed(1))));
+        currentInsertPins[pinIndex].x = clampedX;
+        currentInsertPins[pinIndex].y = clampedY;
+        pinElem.style.left = `${clampedX}%`;
+        pinElem.style.top = `${clampedY}%`;
+      };
+
+      const onMove = (moveEv) => {
+        updatePosition(moveEv.clientX, moveEv.clientY);
+      };
+
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    };
+
     window.handleInsertImageUpload = async (inputElem) => {
       const file = inputElem.files && inputElem.files[0];
       if (!file) return;
@@ -938,6 +1113,7 @@
         document.getElementById("insert-preview-box").classList.remove("hidden");
         document.getElementById("insert-preview-img").src = currentInsertImageDataUrl;
         document.getElementById("insert-img-note").innerText = "Tamanho ajustado automaticamente para carregar rápido.";
+        syncEditorPinStage();
       };
       reader.readAsDataURL(file);
     };
@@ -945,13 +1121,16 @@
     window.resetInsertForm = () => {
       document.getElementById("form-insert").reset();
       document.getElementById("insert-id").value = "";
+      document.getElementById("insert-store-link").value = "";
       currentInsertImageDataUrl = "";
+      currentInsertPins = [];
       document.getElementById("insert-preview-box").classList.add("hidden");
       document.getElementById("insert-image-file").required = true;
       document.getElementById("insert-file-label").innerText = "1. Subir Imagem do Encarte (Ajuste automático)";
       document.getElementById("form-insert-title").innerHTML = `<i class="fa-solid fa-images"></i> Encartes & Promoções (Validade por Data)`;
       document.getElementById("btn-save-insert").innerText = "Publicar Encarte no Carrossel";
       document.getElementById("btn-cancel-insert-edit").classList.add("hidden");
+      syncEditorPinStage();
       initDefaultInsertDates();
     };
 
@@ -961,8 +1140,10 @@
 
       document.getElementById("insert-id").value = ins.id;
       document.getElementById("insert-description").value = ins.description || "";
+      document.getElementById("insert-store-link").value = ins.storeLink || "";
       document.getElementById("insert-valid-from").value = (ins.validFromDate || getLocalDateStr()).slice(0, 10);
       document.getElementById("insert-valid-until").value = (ins.validUntilDate || getLocalDateStr()).slice(0, 10);
+      currentInsertPins = Array.isArray(ins.pins) ? ins.pins.map(p => ({ ...p })) : [];
 
       currentInsertImageDataUrl = ins.image || "";
       if (currentInsertImageDataUrl) {
@@ -977,6 +1158,7 @@
       document.getElementById("btn-save-insert").innerText = "Salvar Alterações do Encarte";
       document.getElementById("btn-cancel-insert-edit").classList.remove("hidden");
 
+      syncEditorPinStage();
       document.getElementById("insert-manager-box").scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
 
@@ -986,15 +1168,44 @@
 
       const untilBr = formatBrDate(ins.validUntilDate || ins.validFromDate);
       const validityLabel = untilBr ? `Válido até ${untilBr}` : "Oferta ativa";
-
       const cleanDesc = sanitizePlainText(ins.description) || "Confira os itens e condições desta promoção.";
+      const directStoreUrl = (ins.storeLink || "").trim() || getStoreUrl();
 
       document.getElementById("insert-viewer-validity").innerText = validityLabel;
       document.getElementById("insert-viewer-img").src = ins.image;
       document.getElementById("insert-viewer-desc").innerText = cleanDesc;
 
-      const waBtn = document.getElementById("insert-viewer-wa-btn");
-      waBtn.onclick = () => window.requestCouponWhatsApp(`Encarte: ${cleanDesc}`);
+      const storeBtn = document.getElementById("insert-viewer-store-link");
+      storeBtn.href = directStoreUrl;
+      storeBtn.dataset.customHref = "1";
+
+      const pinsContainer = document.getElementById("insert-viewer-pins");
+      const pinsHint = document.getElementById("insert-pins-hint");
+      const pins = Array.isArray(ins.pins) ? ins.pins : [];
+
+      if (pins.length > 0) {
+        pinsHint.classList.remove("hidden");
+        pinsContainer.innerHTML = pins.map((pin, idx) => {
+          const xPct = typeof pin.x === "number" ? pin.x : 50;
+          const yPct = typeof pin.y === "number" ? pin.y : 50;
+          const label = sanitizePlainText(pin.label) || `Ver Produto ${idx + 1}`;
+          const safeUrl = (pin.url || directStoreUrl).replace(/"/g, "&quot;");
+          return `
+            <a href="${safeUrl}"
+               target="_blank"
+               rel="noopener noreferrer"
+               onclick="event.stopPropagation()"
+               style="left: ${xPct}%; top: ${yPct}%; transform: translate(-50%, -50%);"
+               class="absolute z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-600 hover:bg-brand-500 text-white font-extrabold text-[10px] sm:text-[11px] shadow-xl border border-emerald-300/70 transition transform hover:scale-105 whitespace-nowrap">
+              <i class="fa-solid fa-cart-shopping text-[10px]"></i>
+              <span>${label}</span>
+            </a>
+          `;
+        }).join("");
+      } else {
+        pinsHint.classList.add("hidden");
+        pinsContainer.innerHTML = "";
+      }
 
       document.getElementById("modal-insert-viewer").classList.remove("hidden");
     };
@@ -1026,7 +1237,9 @@
         const dateTag = untilBr ? `Até ${untilBr.slice(0, 5)}` : "Ativo";
         const cleanDesc = sanitizePlainText(ins.description) || "Oferta especial da semana! Toque para conferir.";
         const escapedDesc = cleanDesc.replace(/"/g, "&quot;");
+        const directStoreUrl = ((ins.storeLink || "").trim() || getStoreUrl()).replace(/"/g, "&quot;");
         const cardWidthClass = shouldAutoSlide ? "w-64 flex-shrink-0" : "w-full";
+        const pinCount = Array.isArray(ins.pins) ? ins.pins.length : 0;
 
         return `
           <div onclick="openInsertViewer('${ins.id}')" class="${cardWidthClass} bg-slate-900/95 hover:bg-slate-900 border border-slate-700/90 hover:border-amber-400/60 rounded-2xl p-3 flex flex-col justify-between gap-2.5 shadow-lg transition cursor-pointer group">
@@ -1036,15 +1249,24 @@
               <span class="absolute top-2 left-2 bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-md shadow z-10">
                 <i class="fa-regular fa-calendar mr-1"></i>${dateTag}
               </span>
+              ${pinCount > 0 ? `
+                <span class="absolute bottom-2 right-2 bg-brand-600/95 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow z-10 flex items-center gap-1">
+                  <i class="fa-solid fa-cart-shopping text-[9px]"></i> ${pinCount} ${pinCount === 1 ? 'link' : 'links'}
+                </span>
+              ` : ''}
             </div>
 
             <p class="text-xs text-slate-200 line-clamp-2 leading-snug font-medium">
               ${cleanDesc}
             </p>
 
-            <button type="button" onclick="event.stopPropagation(); openInsertViewer('${ins.id}')" class="w-full py-2 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl text-[11px] flex items-center justify-center gap-1.5 shadow transition cursor-pointer">
-              <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Clique aqui para aproveitar
-            </button>
+            <a href="${directStoreUrl}"
+               target="_blank"
+               rel="noopener noreferrer"
+               onclick="event.stopPropagation()"
+               class="w-full py-2 px-3 bg-brand-600 hover:bg-brand-500 text-white font-extrabold rounded-xl text-[11px] flex items-center justify-center gap-1.5 shadow transition">
+              <i class="fa-solid fa-store"></i> Ir para a Loja
+            </a>
           </div>
         `;
       }).join("");
@@ -1067,17 +1289,18 @@
           ? (fromStr === untilStr ? `Até ${untilStr}` : `${fromStr} até ${untilStr}`)
           : (untilStr ? `Até ${untilStr}` : "Sem data");
         const cleanDesc = sanitizePlainText(ins.description) || "Encarte";
+        const pinCount = Array.isArray(ins.pins) ? ins.pins.length : 0;
 
         return `
           <div class="bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-2 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <p class="text-[11px] font-bold text-white truncate">${cleanDesc}</p>
               <span class="text-[10px] ${active ? "text-emerald-400" : "text-rose-400"} font-semibold">
-                ${active ? "Ativo" : "Vencido"} • ${periodLabel}
+                ${active ? "Ativo" : "Vencido"} • ${periodLabel}${pinCount > 0 ? ` • ${pinCount} link(s)` : ""}
               </span>
             </div>
             <div class="flex items-center gap-1 flex-shrink-0">
-              <button type="button" onclick="editInsert('${ins.id}')" class="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded-lg text-[10px] font-bold border border-amber-500/30 cursor-pointer" title="Editar encarte">
+              <button type="button" onclick="editInsert('${ins.id}')" class="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded-lg text-[10px] font-bold border border-amber-500/30 cursor-pointer" title="Editar encarte e links">
                 <i class="fa-solid fa-pen"></i>
               </button>
               <button type="button" onclick="deleteInsert('${ins.id}')" class="px-2 py-1 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg text-[10px] font-bold border border-red-500/30 cursor-pointer" title="Apagar encarte">
@@ -1119,25 +1342,25 @@
       const validFromDate = document.getElementById("insert-valid-from").value || todayStr;
       const validUntilDate = document.getElementById("insert-valid-until").value || validFromDate;
       const descVal = sanitizePlainText(document.getElementById("insert-description").value) || "Oferta especial do encarte! Toque para conferir.";
+      const storeLinkVal = document.getElementById("insert-store-link").value.trim();
+
+      const payload = {
+        image: currentInsertImageDataUrl,
+        description: descVal,
+        storeLink: storeLinkVal,
+        pins: currentInsertPins,
+        validFromDate,
+        validUntilDate
+      };
 
       try {
         if (editingId) {
-          await updateDoc(doc(db, "inserts", editingId), {
-            image: currentInsertImageDataUrl,
-            description: descVal,
-            validFromDate,
-            validUntilDate,
-            updatedAt: new Date().toISOString()
-          });
-          showToast("Encarte atualizado!");
+          payload.updatedAt = new Date().toISOString();
+          await updateDoc(doc(db, "inserts", editingId), payload);
+          showToast("Encarte e links atualizados!");
         } else {
-          await addDoc(collection(db, "inserts"), {
-            image: currentInsertImageDataUrl,
-            description: descVal,
-            validFromDate,
-            validUntilDate,
-            createdAt: new Date().toISOString()
-          });
+          payload.createdAt = new Date().toISOString();
+          await addDoc(collection(db, "inserts"), payload);
           showToast("Encarte publicado com validade por data!");
         }
 
@@ -1529,7 +1752,11 @@
 
     function setupDataListeners() {
       onSnapshot(doc(db, 'settings', 'profile'), (docSnap) => {
-        if (docSnap.exists()) { profileData = { ...profileData, ...docSnap.data() }; renderProfile(); }
+        if (docSnap.exists()) {
+          profileData = { ...profileData, ...docSnap.data() };
+          renderProfile();
+          renderInsertsCarousel();
+        }
       });
 
       onSnapshot(collection(db, 'products'), (snapshot) => {
@@ -1602,7 +1829,7 @@
 
         const couponCode = (prod.code || "").trim();
         const hasCoupon = !!couponCode;
-        const destUrl = prod.link || profileData.storeLink || OFFICIAL_NATURA_STORE;
+        const destUrl = prod.link || getStoreUrl();
 
         return `
           <div class="glass-card rounded-2xl overflow-hidden border border-slate-800 flex flex-col justify-between hover:border-slate-700 transition group">
