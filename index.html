@@ -221,14 +221,11 @@
     <span class="text-[11px] font-bold whitespace-nowrap pr-0.5">Compartilhar</span>
   </a>
 
-  <!-- MODAL VISUALIZADOR DE ENCARTE / IMAGEM ORIGINAL NA MESMA TELA -->
+  <!-- MODAL VISUALIZADOR DE ENCARTE APENAS COM VALIDADE E BOTÃO FECHAR -->
   <div id="modal-insert-viewer" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/90 backdrop-blur-md hidden">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl relative">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950/70">
-        <div class="min-w-0 pr-3">
-          <span id="insert-viewer-validity" class="text-[11px] font-bold text-amber-400 block"></span>
-          <h3 id="insert-viewer-title" class="text-sm font-bold text-white truncate">Encarte Promocional</h3>
-        </div>
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-950/70 gap-3">
+        <span id="insert-viewer-validity" class="text-xs sm:text-sm font-bold text-amber-400 truncate"></span>
         <button type="button" onclick="closeInsertViewer()" class="text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 w-9 h-9 rounded-xl flex items-center justify-center transition cursor-pointer flex-shrink-0" title="Fechar encarte">
           <i class="fa-solid fa-xmark text-base"></i>
         </button>
@@ -236,7 +233,7 @@
 
       <div class="overflow-y-auto p-4 space-y-4 flex-1">
         <div class="w-full flex items-center justify-center bg-slate-950 rounded-xl border border-slate-800 p-2">
-          <img id="insert-viewer-img" src="" alt="Encarte Original" class="w-full h-auto max-h-[62vh] object-contain rounded-lg">
+          <img id="insert-viewer-img" src="" alt="Encarte" class="w-full h-auto max-h-[62vh] object-contain rounded-lg">
         </div>
         <div id="insert-viewer-desc" class="text-xs sm:text-sm text-slate-200 bg-slate-800/70 border border-slate-700/80 rounded-xl p-3.5 leading-relaxed whitespace-pre-line"></div>
       </div>
@@ -365,17 +362,22 @@
         </div>
 
         <div class="space-y-4">
-          <!-- GERENCIADOR DE ENCARTES PROMOCIONAIS (APENAS DATA INÍCIO E FIM + DESCRIÇÃO MANUAL) -->
-          <div class="bg-slate-900/90 p-4 rounded-xl border border-amber-500/30 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold text-amber-300 flex items-center gap-2">
+          <!-- GERENCIADOR DE ENCARTES PROMOCIONAIS (COM EDIÇÃO E EXCLUSÃO) -->
+          <div id="insert-manager-box" class="bg-slate-900/90 p-4 rounded-xl border border-amber-500/30 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="form-insert-title" class="text-sm font-bold text-amber-300 flex items-center gap-2">
                 <i class="fa-solid fa-images"></i> Encartes & Promoções (Validade por Data)
               </h3>
+              <button type="button" id="btn-cancel-insert-edit" onclick="resetInsertForm()" class="hidden px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[10px] font-bold border border-slate-700 cursor-pointer">
+                Cancelar Edição
+              </button>
             </div>
 
             <form id="form-insert" class="space-y-3">
+              <input type="hidden" id="insert-id">
+
               <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">1. Subir Imagem do Encarte (Ajuste automático)</label>
+                <label id="insert-file-label" class="block text-xs font-semibold text-slate-300 mb-1">1. Subir Imagem do Encarte (Ajuste automático)</label>
                 <input type="file" id="insert-image-file" accept="image/*" required onchange="handleInsertImageUpload(this)" class="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-600 file:text-white hover:file:bg-amber-500 cursor-pointer">
               </div>
 
@@ -877,7 +879,7 @@
       window.requestCouponWhatsApp(pendingTimerItemName);
     };
 
-    /* ================= ENCARTES COM VALIDADE POR DATA E AJUSTE DE IMAGEM ================= */
+    /* ================= ENCARTES COM VALIDADE POR DATA, EDIÇÃO E EXCLUSÃO ================= */
     function isInsertActiveByDate(ins) {
       const todayStr = getLocalDateStr();
       const fromStr = (ins.validFromDate || "").slice(0, 10);
@@ -940,20 +942,54 @@
       reader.readAsDataURL(file);
     };
 
+    window.resetInsertForm = () => {
+      document.getElementById("form-insert").reset();
+      document.getElementById("insert-id").value = "";
+      currentInsertImageDataUrl = "";
+      document.getElementById("insert-preview-box").classList.add("hidden");
+      document.getElementById("insert-image-file").required = true;
+      document.getElementById("insert-file-label").innerText = "1. Subir Imagem do Encarte (Ajuste automático)";
+      document.getElementById("form-insert-title").innerHTML = `<i class="fa-solid fa-images"></i> Encartes & Promoções (Validade por Data)`;
+      document.getElementById("btn-save-insert").innerText = "Publicar Encarte no Carrossel";
+      document.getElementById("btn-cancel-insert-edit").classList.add("hidden");
+      initDefaultInsertDates();
+    };
+
+    window.editInsert = (insertId) => {
+      const ins = insertsList.find(item => item.id === insertId);
+      if (!ins) return;
+
+      document.getElementById("insert-id").value = ins.id;
+      document.getElementById("insert-description").value = ins.description || "";
+      document.getElementById("insert-valid-from").value = (ins.validFromDate || getLocalDateStr()).slice(0, 10);
+      document.getElementById("insert-valid-until").value = (ins.validUntilDate || getLocalDateStr()).slice(0, 10);
+
+      currentInsertImageDataUrl = ins.image || "";
+      if (currentInsertImageDataUrl) {
+        document.getElementById("insert-preview-box").classList.remove("hidden");
+        document.getElementById("insert-preview-img").src = currentInsertImageDataUrl;
+        document.getElementById("insert-img-note").innerText = "Imagem atual mantida (ou escolha outra para trocar).";
+      }
+
+      document.getElementById("insert-image-file").required = false;
+      document.getElementById("insert-file-label").innerText = "1. Trocar Imagem do Encarte (Opcional)";
+      document.getElementById("form-insert-title").innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Editando Encarte`;
+      document.getElementById("btn-save-insert").innerText = "Salvar Alterações do Encarte";
+      document.getElementById("btn-cancel-insert-edit").classList.remove("hidden");
+
+      document.getElementById("insert-manager-box").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
     window.openInsertViewer = (insertId) => {
       const ins = insertsList.find(item => item.id === insertId);
       if (!ins) return;
 
-      const fromBr = formatBrDate(ins.validFromDate);
-      const untilBr = formatBrDate(ins.validUntilDate);
-      const validityLabel = fromBr && untilBr
-        ? (fromBr === untilBr ? `Válido em ${untilBr}` : `Válido de ${fromBr} até ${untilBr}`)
-        : (untilBr ? `Válido até ${untilBr}` : "Oferta ativa");
+      const untilBr = formatBrDate(ins.validUntilDate || ins.validFromDate);
+      const validityLabel = untilBr ? `Válido até ${untilBr}` : "Oferta ativa";
 
       const cleanDesc = sanitizePlainText(ins.description) || "Confira os itens e condições desta promoção.";
 
       document.getElementById("insert-viewer-validity").innerText = validityLabel;
-      document.getElementById("insert-viewer-title").innerText = "Encarte Promocional em Tamanho Original";
       document.getElementById("insert-viewer-img").src = ins.image;
       document.getElementById("insert-viewer-desc").innerText = cleanDesc;
 
@@ -986,11 +1022,8 @@
       track.className = shouldAutoSlide ? "flex gap-3 animate-ticker" : "flex gap-3 justify-center";
 
       track.innerHTML = itemsToRender.map(ins => {
-        const fromBr = formatBrDate(ins.validFromDate);
-        const untilBr = formatBrDate(ins.validUntilDate);
-        const dateTag = fromBr && untilBr
-          ? (fromBr === untilBr ? `Hoje ${untilBr.slice(0, 5)}` : `${fromBr.slice(0, 5)} a ${untilBr.slice(0, 5)}`)
-          : (untilBr ? `Até ${untilBr.slice(0, 5)}` : "Ativo");
+        const untilBr = formatBrDate(ins.validUntilDate || ins.validFromDate);
+        const dateTag = untilBr ? `Até ${untilBr.slice(0, 5)}` : "Ativo";
         const cleanDesc = sanitizePlainText(ins.description) || "Oferta especial da semana! Toque para conferir.";
         const escapedDesc = cleanDesc.replace(/"/g, "&quot;");
         const cardWidthClass = shouldAutoSlide ? "w-64 flex-shrink-0" : "w-full";
@@ -1031,7 +1064,7 @@
         const fromStr = formatBrDate(ins.validFromDate);
         const untilStr = formatBrDate(ins.validUntilDate);
         const periodLabel = fromStr && untilStr
-          ? (fromStr === untilStr ? `Dia ${untilStr}` : `${fromStr} até ${untilStr}`)
+          ? (fromStr === untilStr ? `Até ${untilStr}` : `${fromStr} até ${untilStr}`)
           : (untilStr ? `Até ${untilStr}` : "Sem data");
         const cleanDesc = sanitizePlainText(ins.description) || "Encarte";
 
@@ -1043,9 +1076,14 @@
                 ${active ? "Ativo" : "Vencido"} • ${periodLabel}
               </span>
             </div>
-            <button type="button" onclick="deleteInsert('${ins.id}')" class="px-2 py-1 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg text-[10px] font-bold border border-red-500/30 flex-shrink-0 cursor-pointer" title="Apagar encarte">
-              <i class="fa-solid fa-trash"></i>
-            </button>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <button type="button" onclick="editInsert('${ins.id}')" class="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded-lg text-[10px] font-bold border border-amber-500/30 cursor-pointer" title="Editar encarte">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button type="button" onclick="deleteInsert('${ins.id}')" class="px-2 py-1 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg text-[10px] font-bold border border-red-500/30 cursor-pointer" title="Apagar encarte">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
           </div>
         `;
       }).join("");
@@ -1055,6 +1093,9 @@
       if (!confirm("Apagar este encarte?")) return;
       try {
         await deleteDoc(doc(db, "inserts", insertId));
+        if (document.getElementById("insert-id").value === insertId) {
+          resetInsertForm();
+        }
         showToast("Encarte removido.");
       } catch (err) {
         showToast("Erro ao apagar encarte", "error");
@@ -1064,9 +1105,11 @@
     document.getElementById("form-insert").onsubmit = async (e) => {
       e.preventDefault();
       if (!currentUser) {
-        showToast("Faça login no painel para publicar.", "error");
+        showToast("Faça login no painel para salvar.", "error");
         return;
       }
+
+      const editingId = document.getElementById("insert-id").value;
       if (!currentInsertImageDataUrl) {
         showToast("Selecione uma imagem do encarte.", "error");
         return;
@@ -1078,19 +1121,27 @@
       const descVal = sanitizePlainText(document.getElementById("insert-description").value) || "Oferta especial do encarte! Toque para conferir.";
 
       try {
-        await addDoc(collection(db, "inserts"), {
-          image: currentInsertImageDataUrl,
-          description: descVal,
-          validFromDate,
-          validUntilDate,
-          createdAt: new Date().toISOString()
-        });
+        if (editingId) {
+          await updateDoc(doc(db, "inserts", editingId), {
+            image: currentInsertImageDataUrl,
+            description: descVal,
+            validFromDate,
+            validUntilDate,
+            updatedAt: new Date().toISOString()
+          });
+          showToast("Encarte atualizado!");
+        } else {
+          await addDoc(collection(db, "inserts"), {
+            image: currentInsertImageDataUrl,
+            description: descVal,
+            validFromDate,
+            validUntilDate,
+            createdAt: new Date().toISOString()
+          });
+          showToast("Encarte publicado com validade por data!");
+        }
 
-        document.getElementById("form-insert").reset();
-        currentInsertImageDataUrl = "";
-        document.getElementById("insert-preview-box").classList.add("hidden");
-        initDefaultInsertDates();
-        showToast("Encarte publicado com validade por data!");
+        resetInsertForm();
       } catch (err) {
         showToast("Erro ao salvar encarte: " + err.message, "error");
       }
