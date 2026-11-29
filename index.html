@@ -44,28 +44,50 @@
       animation: subtleSheen 5.5s ease-in-out infinite;
     }
 
-    @keyframes linkPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.5), 0 5px 14px rgba(0, 0, 0, 0.55); }
-      50% { box-shadow: 0 0 0 5px rgba(250, 204, 21, 0), 0 7px 18px rgba(0, 0, 0, 0.65); }
-    }
-    .cart-link-pin {
-      animation: linkPulse 2.4s ease-in-out infinite;
-    }
-
-    @keyframes neonTransparentPulse {
+    @keyframes linkPulseVivid {
       0%, 100% {
-        box-shadow: 0 0 6px var(--neon-color, #facc15), 0 0 14px var(--neon-color, #facc15), inset 0 0 6px var(--neon-color, #facc15);
-        opacity: 1;
+        box-shadow:
+          0 0 0 2px var(--border-color, #ffffff),
+          0 0 10px var(--border-color, #ffffff),
+          0 0 20px var(--border-color, #ffffff),
+          0 5px 14px rgba(0, 0, 0, 0.65);
+        transform: translate(-50%, -50%) scale(1);
       }
       50% {
-        box-shadow: 0 0 2px var(--neon-color, #facc15), 0 0 5px var(--neon-color, #facc15), inset 0 0 2px var(--neon-color, #facc15);
-        opacity: 0.72;
+        box-shadow:
+          0 0 0 3px var(--border-color, #ffffff),
+          0 0 16px var(--border-color, #ffffff),
+          0 0 28px var(--border-color, #ffffff),
+          0 8px 20px rgba(0, 0, 0, 0.8);
+        transform: translate(-50%, -50%) scale(1.06);
       }
     }
-    .pin-transparent-neon {
-      background-color: transparent !important;
-      border-style: solid !important;
-      animation: neonTransparentPulse 1.4s ease-in-out infinite !important;
+
+    .pin-anim-pulse {
+      animation: linkPulseVivid 1.35s ease-in-out infinite;
+    }
+
+    @keyframes orbitSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .pin-orbit-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      pointer-events: none;
+      animation: orbitSpin 2.2s linear infinite;
+      box-shadow: 0 0 10px var(--border-color, #ffffff);
+    }
+
+    .pin-orbit-ring::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 2.5px dashed var(--border-color, #ffffff);
+      opacity: 0.95;
     }
 
     .checker-bg {
@@ -78,7 +100,6 @@
       background-position: 0 0, 0 4px, 4px -4px, -4px 0;
     }
 
-    /* Estilos sóbrios alinhados ao tema escuro da loja */
     .promo-sobrio-editorial {
       background: rgba(15, 23, 42, 0.88);
       color: #f8fafc;
@@ -149,7 +170,6 @@
         <div id="display-cover" class="h-44 sm:h-56 w-full bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 bg-cover bg-center transition-all duration-300 relative">
           <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-black/30"></div>
 
-          <!-- SELO SÓBRIO DE CAMPANHA NO BANNER -->
           <div id="banner-promo-badge" class="hidden absolute top-3 left-3 sm:top-4 sm:left-4 z-10 inline-flex items-center gap-2 px-3 py-1 rounded-lg font-semibold text-xs tracking-wide promo-sobrio-editorial transition-all duration-200">
             <i id="banner-promo-icon" class="fa-solid fa-tag text-[11px] text-amber-400"></i>
             <span id="banner-promo-text"></span>
@@ -174,7 +194,6 @@
       </div>
     </div>
 
-    <!-- BOTÃO DIRETO PARA PEGAR CUPOM NO WHATSAPP + VER LOJA COMPLETA -->
     <div style="margin-top: 12px; padding: 0 16px;" class="flex flex-wrap items-center justify-center gap-2.5">
       <a id="btn-pedir-whatsapp"
          href="https://wa.me/5519997648211?text=Ol%C3%A1!%20Vi%20o%20cat%C3%A1logo%20e%20quero%20pegar%20meu%20cupom%20de%20desconto%20exclusivo%20antes%20de%20finalizar%20a%20compra."
@@ -215,7 +234,6 @@
     </section>
 
     <div class="px-4 sm:px-6 mt-6">
-      <!-- CATEGORIAS -->
       <div class="flex items-center gap-2 overflow-x-auto py-1 no-scrollbar" id="category-filters">
         <button onclick="filterByCategory('all')" class="category-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white whitespace-nowrap transition shadow cursor-pointer">Todas</button>
         <button onclick="filterByCategory('Perfumaria Masculino')" class="category-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 whitespace-nowrap transition border border-slate-700 cursor-pointer">Perfumaria Masculino</button>
@@ -465,9 +483,9 @@
                   <input type="url" id="pin-url-input" placeholder="Link direto do produto (https://...)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
-                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Estilo do Link</label>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Estilo</label>
                     <select id="pin-mode-input" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-amber-500">
                       <option value="cart_only">Só Carrinho</option>
                       <option value="cart_cta">Carrinho + Link</option>
@@ -476,13 +494,23 @@
                   </div>
 
                   <div>
-                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Fundo (T = Transparente) / Ícone</label>
-                    <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1">
-                      <input type="color" id="pin-bg-input" value="#f5b800" onchange="setNewPinTransparent(false)" title="Cor do fundo" class="w-6 h-6 bg-transparent border-0 cursor-pointer flex-shrink-0">
-                      <button type="button" id="pin-bg-trans-btn" onclick="toggleNewPinTransparent()" title="Alternar fundo Transparente" class="w-6 h-6 rounded border border-slate-600 checker-bg flex items-center justify-center text-[9px] font-black text-white flex-shrink-0 cursor-pointer">
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Movimento da Borda</label>
+                    <select id="pin-anim-input" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-amber-500">
+                      <option value="pulse">Pulsar Vivo</option>
+                      <option value="orbit">Circular (Girando)</option>
+                      <option value="none">Fixa</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Fundo (T=Transp) / Carrinho / Borda</label>
+                    <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1">
+                      <input type="color" id="pin-bg-input" value="#f5b800" onchange="setNewPinTransparent(false)" title="Cor do fundo" class="w-5 h-5 bg-transparent border-0 cursor-pointer flex-shrink-0">
+                      <button type="button" id="pin-bg-trans-btn" onclick="toggleNewPinTransparent()" title="Fundo Transparente" class="w-5 h-5 rounded border border-slate-600 checker-bg flex items-center justify-center text-[8px] font-black text-white flex-shrink-0 cursor-pointer">
                         T
                       </button>
-                      <input type="color" id="pin-fg-input" value="#0f172a" title="Cor do carrinho/borda" class="w-6 h-6 bg-transparent border-0 cursor-pointer flex-shrink-0">
+                      <input type="color" id="pin-fg-input" value="#0f172a" title="Cor do carrinho" class="w-5 h-5 bg-transparent border-0 cursor-pointer flex-shrink-0">
+                      <input type="color" id="pin-border-input" value="#ffffff" title="Cor da borda animada" class="w-5 h-5 bg-transparent border-0 cursor-pointer flex-shrink-0">
                     </div>
                   </div>
                 </div>
@@ -501,7 +529,7 @@
                 </button>
 
                 <div id="editor-pin-stage-wrap" class="hidden pt-1 space-y-2">
-                  <p class="text-[10px] text-slate-300">Arraste cada botão para cima do produto e toque nele para ajustar tamanho (1–100) ou fundo:</p>
+                  <p class="text-[10px] text-slate-300">Arraste cada botão para cima do produto e toque nele para mudar cor da borda, movimento, tamanho ou fundo:</p>
                   <div class="w-full flex justify-center bg-slate-900 rounded-xl border border-slate-800 p-2">
                     <div id="editor-pin-stage" class="relative inline-block max-w-full select-none">
                       <img id="editor-pin-img" src="" alt="Posicionar links" class="block max-h-72 w-auto max-w-full object-contain rounded-lg">
@@ -514,18 +542,26 @@
                     <div class="flex items-center justify-between">
                       <span class="text-[11px] font-bold text-amber-300">Botão selecionado: <span id="selected-pin-name" class="text-white"></span></span>
                     </div>
-                    <div class="flex items-center justify-between gap-2">
-                      <select id="edit-pin-mode" onchange="updateSelectedPinProp('mode', this.value)" class="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[10px] text-white">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <select id="edit-pin-mode" onchange="updateSelectedPinProp('mode', this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[10px] text-white">
                         <option value="cart_only">Só Carrinho</option>
                         <option value="cart_cta">Carrinho + Link</option>
                         <option value="full">Nome + Carrinho</option>
                       </select>
-                      <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 flex-shrink-0">
-                        <input type="color" id="edit-pin-bg" oninput="setSelectedPinTransparent(false); updateSelectedPinProp('bg', this.value);" class="w-6 h-6 bg-transparent border-0 cursor-pointer flex-shrink-0" title="Cor do fundo">
-                        <button type="button" id="edit-pin-bg-trans-btn" onclick="toggleSelectedPinTransparent()" title="Fundo Transparente" class="w-6 h-6 rounded border border-slate-600 checker-bg flex items-center justify-center text-[9px] font-black text-white flex-shrink-0 cursor-pointer">
+
+                      <select id="edit-pin-anim" onchange="updateSelectedPinProp('anim', this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[10px] text-white">
+                        <option value="pulse">Pulsar Vivo</option>
+                        <option value="orbit">Circular (Girando)</option>
+                        <option value="none">Fixa</option>
+                      </select>
+
+                      <div class="flex items-center justify-between gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1">
+                        <input type="color" id="edit-pin-bg" oninput="setSelectedPinTransparent(false); updateSelectedPinProp('bg', this.value);" class="w-5 h-5 bg-transparent border-0 cursor-pointer flex-shrink-0" title="Cor do fundo">
+                        <button type="button" id="edit-pin-bg-trans-btn" onclick="toggleSelectedPinTransparent()" title="Fundo Transparente" class="w-5 h-5 rounded border border-slate-600 checker-bg flex items-center justify-center text-[8px] font-black text-white flex-shrink-0 cursor-pointer">
                           T
                         </button>
-                        <input type="color" id="edit-pin-fg" oninput="updateSelectedPinProp('fg', this.value)" class="w-6 h-6 bg-transparent border-0 cursor-pointer flex-shrink-0" title="Cor do carrinho/borda">
+                        <input type="color" id="edit-pin-fg" oninput="updateSelectedPinProp('fg', this.value)" class="w-5 h-5 bg-transparent border-0 cursor-pointer flex-shrink-0" title="Cor do carrinho">
+                        <input type="color" id="edit-pin-border" oninput="updateSelectedPinProp('borderColor', this.value)" class="w-5 h-5 bg-transparent border-0 cursor-pointer flex-shrink-0" title="Cor da borda animada">
                       </div>
                     </div>
                     <div class="space-y-1">
@@ -756,7 +792,6 @@
                 <input type="url" id="profile-store-link" placeholder="https://www.minhaloja.natura.com/..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand-500">
               </div>
 
-              <!-- SELO SÓBRIO DE CAMPANHA NO BANNER -->
               <div class="p-3.5 bg-slate-900 rounded-xl border border-slate-700/80 space-y-3">
                 <label class="flex items-center gap-2 text-xs font-semibold text-slate-200 cursor-pointer">
                   <input type="checkbox" id="profile-promo-active" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-brand-600 focus:ring-brand-500 cursor-pointer">
@@ -890,6 +925,17 @@
       comemorativa: { cssClass: "promo-sobrio-comemorativa", icon: "fa-gift text-rose-300" },
       destaque: { cssClass: "promo-sobrio-destaque", icon: "fa-check-circle text-emerald-400" }
     };
+
+    function renderArtCartSvg(colorHex = "#0f172a") {
+      return `
+        <svg viewBox="0 0 32 26" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 1.08em; height: 0.9em; display: block; flex-shrink: 0;">
+          <path d="M2.2 3.2H6.1L7.5 14.5C7.7 15.8 8.8 16.8 10.2 16.8H23.6C24.9 16.8 26 15.9 26.3 14.6L28.5 6.4H8.2" stroke="${colorHex}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9.4 6.6H28.3L26.2 14.5C25.9 15.7 24.9 16.5 23.6 16.5H10.3C9 16.5 8 15.6 7.8 14.3L6.6 6.6H9.4Z" fill="${colorHex}"/>
+          <circle cx="11.2" cy="21.4" r="2.5" fill="${colorHex}"/>
+          <circle cx="23.2" cy="21.4" r="2.5" fill="${colorHex}"/>
+        </svg>
+      `;
+    }
 
     function getLocalDateStr(dateObj = new Date()) {
       const y = dateObj.getFullYear();
@@ -1026,13 +1072,13 @@
       window.requestCouponWhatsApp(pendingTimerItemName);
     };
 
-    /* ================= ENCARTES: MEDALHÃO CARRINHO + ESCALA 1-100 + TRANSPARENTE NEON ================= */
+    /* ================= ENCARTES: BORDA VIVA + PULSAR/CIRCULAR + CARRINHO DA ARTE ================= */
     function syncNewPinTransparentBtn() {
       const btn = document.getElementById("pin-bg-trans-btn");
       if (!btn) return;
       btn.className = newPinTransparent
-        ? "w-6 h-6 rounded border-2 border-amber-400 checker-bg flex items-center justify-center text-[9px] font-black text-amber-300 flex-shrink-0 cursor-pointer ring-1 ring-amber-400"
-        : "w-6 h-6 rounded border border-slate-600 checker-bg flex items-center justify-center text-[9px] font-black text-slate-300 flex-shrink-0 cursor-pointer";
+        ? "w-5 h-5 rounded border-2 border-amber-400 checker-bg flex items-center justify-center text-[8px] font-black text-amber-300 flex-shrink-0 cursor-pointer ring-1 ring-amber-400"
+        : "w-5 h-5 rounded border border-slate-600 checker-bg flex items-center justify-center text-[8px] font-black text-slate-300 flex-shrink-0 cursor-pointer";
     }
 
     window.setNewPinTransparent = (val) => {
@@ -1049,8 +1095,8 @@
       const btn = document.getElementById("edit-pin-bg-trans-btn");
       if (!btn) return;
       btn.className = isTrans
-        ? "w-6 h-6 rounded border-2 border-amber-400 checker-bg flex items-center justify-center text-[9px] font-black text-amber-300 flex-shrink-0 cursor-pointer ring-1 ring-amber-400"
-        : "w-6 h-6 rounded border border-slate-600 checker-bg flex items-center justify-center text-[9px] font-black text-slate-300 flex-shrink-0 cursor-pointer";
+        ? "w-5 h-5 rounded border-2 border-amber-400 checker-bg flex items-center justify-center text-[8px] font-black text-amber-300 flex-shrink-0 cursor-pointer ring-1 ring-amber-400"
+        : "w-5 h-5 rounded border border-slate-600 checker-bg flex items-center justify-center text-[8px] font-black text-slate-300 flex-shrink-0 cursor-pointer";
     }
 
     window.setSelectedPinTransparent = (val) => {
@@ -1080,30 +1126,31 @@
     function getPinInlineStyles(pin) {
       const scaleVal = normalizePinScale(pin);
       const t = (scaleVal - 1) / 99;
-      const fontPx = Number((4.5 + Math.pow(t, 1.15) * 24).toFixed(1));
+      const fontPx = Number((5 + Math.pow(t, 1.15) * 24).toFixed(1));
       const mode = pin.mode || "cart_only";
       const isCircleCart = mode === "cart_only";
 
-      const circleSizePx = Number((11 + Math.pow(t, 1.12) * 54).toFixed(1));
+      const circleSizePx = Number((12 + Math.pow(t, 1.12) * 54).toFixed(1));
       const padV = isCircleCart ? 0 : Number((1 + Math.pow(t, 1.1) * 9).toFixed(1));
       const padH = isCircleCart ? 0 : Number((3 + Math.pow(t, 1.1) * 16).toFixed(1));
       const gapPx = Number((1.5 + t * 7).toFixed(1));
 
       const fg = pin.fg || "#0f172a";
+      const borderColor = pin.borderColor || "#ffffff";
+      const anim = pin.anim || "pulse";
       const isTransparent = !!pin.transparent;
       const baseBg = pin.bg || "#f5b800";
+
       const bgStyle = isTransparent
         ? "transparent"
         : `radial-gradient(circle at 32% 28%, #ffe57f 0%, ${baseBg} 72%, #c68a00 100%)`;
 
       const borderPx = Math.max(1.5, Number((1.5 + t * 2.5).toFixed(1)));
-      const borderColor = isTransparent ? (pin.fg || "#facc15") : "#2b1d00";
       const borderStyle = `${borderPx}px solid ${borderColor}`;
 
-      const neonGlowColor = pin.fg || "#facc15";
-      const shadowStyle = isTransparent
-        ? `0 0 8px ${neonGlowColor}, 0 0 16px ${neonGlowColor}88`
-        : `0 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.55)`;
+      const shadowStyle = anim === "pulse"
+        ? undefined
+        : `0 0 8px ${borderColor}, 0 4px 12px rgba(0, 0, 0, 0.55)`;
 
       return {
         fontPx,
@@ -1113,7 +1160,8 @@
         padH,
         gapPx,
         fg,
-        neonGlowColor,
+        borderColor,
+        anim,
         isTransparent,
         bgStyle,
         borderStyle,
@@ -1123,16 +1171,19 @@
 
     function renderPinInnerContent(pin) {
       const mode = pin.mode || "cart_only";
+      const fg = pin.fg || "#0f172a";
+      const cartIcon = renderArtCartSvg(fg);
       const label = sanitizePlainText(pin.label);
+
       if (mode === "cart_only") {
-        return `<i class="fa-solid fa-cart-shopping"></i>`;
+        return cartIcon;
       }
       if (mode === "cart_cta") {
         const ctaText = label || "Link";
-        return `<i class="fa-solid fa-cart-shopping"></i><span class="underline decoration-current/70 underline-offset-2">${ctaText}</span>`;
+        return `${cartIcon}<span class="underline decoration-current/70 underline-offset-2">${ctaText}</span>`;
       }
       const fullText = label || "Comprar";
-      return `<i class="fa-solid fa-cart-shopping"></i><span>${fullText}</span>`;
+      return `${cartIcon}<span>${fullText}</span>`;
     }
 
     function syncSelectedPinCustomizer() {
@@ -1147,8 +1198,10 @@
       box.classList.remove("hidden");
       document.getElementById("selected-pin-name").innerText = sanitizePlainText(pin.label) || `Botão ${selectedPinIndex + 1}`;
       document.getElementById("edit-pin-mode").value = pin.mode || "cart_only";
+      document.getElementById("edit-pin-anim").value = pin.anim || "pulse";
       document.getElementById("edit-pin-bg").value = pin.bg || "#f5b800";
       document.getElementById("edit-pin-fg").value = pin.fg || "#0f172a";
+      document.getElementById("edit-pin-border").value = pin.borderColor || "#ffffff";
       document.getElementById("edit-pin-scale").value = scaleVal;
       document.getElementById("edit-pin-scale-label").innerText = `${scaleVal} / 100`;
       syncSelectedPinTransparentBtn(!!pin.transparent);
@@ -1236,19 +1289,22 @@
         const yPct = typeof pin.y === "number" ? pin.y : 50;
         const st = getPinInlineStyles(pin);
         const isSelected = selectedPinIndex === idx;
-        const outlineCss = isSelected ? "outline: 2px solid #ffffff; outline-offset: 2px;" : "";
-        const extraNeonCls = st.isTransparent ? "pin-transparent-neon" : "";
+        const outlineCss = isSelected ? "outline: 2px solid #38bdf8; outline-offset: 4px;" : "";
+        const pulseCls = st.anim === "pulse" ? "pin-anim-pulse" : "";
+        const orbitHtml = st.anim === "orbit" ? `<span class="pin-orbit-ring"></span>` : "";
         const sizeCss = st.isCircleCart
           ? `width: ${st.circleSizePx}px; height: ${st.circleSizePx}px; padding: 0;`
           : `padding: ${st.padV}px ${st.padH}px;`;
+        const shadowCss = st.shadowStyle ? `box-shadow: ${st.shadowStyle};` : "";
 
         return `
           <button type="button"
                   data-pin-index="${idx}"
                   onpointerdown="startDragInsertPin(event, ${idx})"
-                  style="left: ${xPct}%; top: ${yPct}%; transform: translate(-50%, -50%); --neon-color: ${st.neonGlowColor}; background: ${st.bgStyle}; color: ${st.fg}; border: ${st.borderStyle}; box-shadow: ${st.shadowStyle}; font-size: ${st.fontPx}px; line-height: 1; ${sizeCss} ${outlineCss} touch-action: none;"
-                  class="cart-link-pin ${extraNeonCls} absolute z-20 inline-flex items-center justify-center rounded-full font-extrabold cursor-grab active:cursor-grabbing whitespace-nowrap">
-            <span style="gap: ${st.gapPx}px;" class="inline-flex items-center justify-center">
+                  style="left: ${xPct}%; top: ${yPct}%; ${st.anim !== 'pulse' ? 'transform: translate(-50%, -50%);' : ''} --border-color: ${st.borderColor}; background: ${st.bgStyle}; color: ${st.fg}; border: ${st.borderStyle}; ${shadowCss} font-size: ${st.fontPx}px; line-height: 1; ${sizeCss} ${outlineCss} touch-action: none;"
+                  class="${pulseCls} absolute z-20 inline-flex items-center justify-center rounded-full font-extrabold cursor-grab active:cursor-grabbing whitespace-nowrap">
+            ${orbitHtml}
+            <span style="gap: ${st.gapPx}px;" class="relative z-10 inline-flex items-center justify-center">
               ${renderPinInnerContent(pin)}
             </span>
           </button>
@@ -1264,16 +1320,17 @@
           const isSelected = selectedPinIndex === idx;
           const badgeBg = pin.transparent ? "transparent" : (pin.bg || "#f5b800");
           const badgeFg = pin.fg || "#0f172a";
-          const badgeBorder = pin.transparent ? `1px solid ${badgeFg}` : "1px solid #2b1d00";
+          const badgeBorder = pin.borderColor || "#ffffff";
+          const animLabel = pin.anim === "orbit" ? "circular" : (pin.anim === "none" ? "fixa" : "pulsar vivo");
 
           return `
             <div onclick="selectPinForEdit(${idx})" class="bg-slate-900 ${isSelected ? 'border-amber-400' : 'border-slate-800'} border rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 cursor-pointer">
               <div class="min-w-0 flex items-center gap-2">
-                <span style="--neon-color: ${badgeFg}; background: ${badgeBg}; color: ${badgeFg}; border: ${badgeBorder};" class="w-6 h-6 rounded-full inline-flex items-center justify-center flex-shrink-0 text-[10px] ${pin.transparent ? 'pin-transparent-neon' : ''}">
-                  <i class="fa-solid fa-cart-shopping"></i>
+                <span style="background: ${badgeBg}; border: 2px solid ${badgeBorder}; box-shadow: 0 0 8px ${badgeBorder};" class="w-6 h-6 rounded-full inline-flex items-center justify-center flex-shrink-0">
+                  ${renderArtCartSvg(badgeFg)}
                 </span>
                 <div class="min-w-0">
-                  <span class="text-[11px] font-bold text-amber-300 block truncate">${label} <span class="text-[10px] text-slate-400 font-normal">(${scaleVal}/100${pin.transparent ? ' • transparente' : ''})</span></span>
+                  <span class="text-[11px] font-bold text-amber-300 block truncate">${label} <span class="text-[10px] text-slate-400 font-normal">(${scaleVal}/100 • ${animLabel})</span></span>
                   <span class="text-[10px] text-slate-400 block truncate">${pin.url}</span>
                 </div>
               </div>
@@ -1294,9 +1351,11 @@
       const labelInput = document.getElementById("pin-label-input");
       const urlInput = document.getElementById("pin-url-input");
       const modeInput = document.getElementById("pin-mode-input");
+      const animInput = document.getElementById("pin-anim-input");
       const scaleInput = document.getElementById("pin-scale-input");
       const bgInput = document.getElementById("pin-bg-input");
       const fgInput = document.getElementById("pin-fg-input");
+      const borderInput = document.getElementById("pin-border-input");
 
       const rawUrl = (urlInput.value || "").trim();
       if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
@@ -1311,9 +1370,11 @@
         label,
         url: rawUrl,
         mode: modeInput.value || "cart_only",
+        anim: animInput.value || "pulse",
         scale: Math.max(1, Math.min(100, Number(scaleInput.value) || 24)),
         bg: bgInput.value || "#f5b800",
         fg: fgInput.value || "#0f172a",
+        borderColor: borderInput.value || "#ffffff",
         transparent: !!newPinTransparent,
         x: Math.min(82, 22 + offsetStep),
         y: Math.min(82, 24 + offsetStep)
@@ -1324,7 +1385,7 @@
       urlInput.value = "";
       syncSelectedPinCustomizer();
       syncEditorPinStage();
-      showToast("Botão de carrinho criado! Arraste até o produto na imagem.");
+      showToast("Botão criado! Arraste até o produto na imagem.");
     };
 
     window.removeInsertPin = (idx) => {
@@ -1397,6 +1458,8 @@
       document.getElementById("insert-store-link").value = "";
       document.getElementById("pin-scale-input").value = 24;
       document.getElementById("pin-scale-label").innerText = "24 / 100";
+      document.getElementById("pin-border-input").value = "#ffffff";
+      document.getElementById("pin-anim-input").value = "pulse";
       newPinTransparent = false;
       syncNewPinTransparentBtn();
       currentInsertImageDataUrl = "";
@@ -1471,10 +1534,12 @@
           const st = getPinInlineStyles(pin);
           const safeUrl = (pin.url || directStoreUrl).replace(/"/g, "&quot;");
           const titleText = sanitizePlainText(pin.label) || `Abrir link ${idx + 1}`;
-          const extraNeonCls = st.isTransparent ? "pin-transparent-neon" : "";
+          const pulseCls = st.anim === "pulse" ? "pin-anim-pulse" : "";
+          const orbitHtml = st.anim === "orbit" ? `<span class="pin-orbit-ring"></span>` : "";
           const sizeCss = st.isCircleCart
             ? `width: ${st.circleSizePx}px; height: ${st.circleSizePx}px; padding: 0;`
             : `padding: ${st.padV}px ${st.padH}px;`;
+          const shadowCss = st.shadowStyle ? `box-shadow: ${st.shadowStyle};` : "";
 
           return `
             <a href="${safeUrl}"
@@ -1482,9 +1547,10 @@
                rel="noopener noreferrer"
                title="${titleText}"
                onclick="event.stopPropagation()"
-               style="left: ${xPct}%; top: ${yPct}%; transform: translate(-50%, -50%); --neon-color: ${st.neonGlowColor}; background: ${st.bgStyle}; color: ${st.fg}; border: ${st.borderStyle}; box-shadow: ${st.shadowStyle}; font-size: ${st.fontPx}px; line-height: 1; ${sizeCss}"
-               class="cart-link-pin ${extraNeonCls} absolute z-20 inline-flex items-center justify-center rounded-full font-extrabold transition transform hover:scale-110 whitespace-nowrap cursor-pointer">
-              <span style="gap: ${st.gapPx}px;" class="inline-flex items-center justify-center">
+               style="left: ${xPct}%; top: ${yPct}%; ${st.anim !== 'pulse' ? 'transform: translate(-50%, -50%);' : ''} --border-color: ${st.borderColor}; background: ${st.bgStyle}; color: ${st.fg}; border: ${st.borderStyle}; ${shadowCss} font-size: ${st.fontPx}px; line-height: 1; ${sizeCss}"
+               class="${pulseCls} absolute z-20 inline-flex items-center justify-center rounded-full font-extrabold transition hover:scale-110 whitespace-nowrap cursor-pointer">
+              ${orbitHtml}
+              <span style="gap: ${st.gapPx}px;" class="relative z-10 inline-flex items-center justify-center">
                 ${renderPinInnerContent(pin)}
               </span>
             </a>
