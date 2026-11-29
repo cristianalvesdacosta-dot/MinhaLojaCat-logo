@@ -45,8 +45,8 @@
     }
 
     @keyframes linkPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55), 0 8px 18px rgba(0, 0, 0, 0.55); }
-      50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0), 0 8px 20px rgba(0, 0, 0, 0.65); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55), 0 6px 14px rgba(0, 0, 0, 0.45); }
+      50% { box-shadow: 0 0 0 5px rgba(250, 204, 21, 0), 0 8px 18px rgba(0, 0, 0, 0.55); }
     }
     .cart-link-pin {
       animation: linkPulse 2.4s ease-in-out infinite;
@@ -439,9 +439,9 @@
                   <input type="url" id="pin-url-input" placeholder="Link direto do produto (https://...)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Estilo</label>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Estilo do Link</label>
                     <select id="pin-mode-input" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-amber-500">
                       <option value="cart_only">Só Carrinho</option>
                       <option value="cart_cta">Carrinho + Link</option>
@@ -450,24 +450,25 @@
                   </div>
 
                   <div>
-                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Tamanho</label>
-                    <select id="pin-size-input" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-100 focus:outline-none focus:border-amber-500">
-                      <option value="sm">Pequeno</option>
-                      <option value="md" selected>Médio</option>
-                      <option value="lg">Grande</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Cores (Fundo / Ícone)</label>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Cores (Fundo / Ícone / Transparente)</label>
                     <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1">
                       <input type="color" id="pin-bg-input" value="#0f172a" title="Cor do fundo" class="w-6 h-6 bg-transparent border-0 cursor-pointer">
                       <input type="color" id="pin-fg-input" value="#facc15" title="Cor do carrinho/texto" class="w-6 h-6 bg-transparent border-0 cursor-pointer">
-                      <button type="button" onclick="applyBlackGoldPreset()" title="Atalho Preto + Dourado" class="px-1.5 py-0.5 bg-slate-700 hover:bg-slate-600 text-[9px] font-bold text-amber-300 rounded cursor-pointer">
-                        Preto/Ouro
-                      </button>
+                      <label class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-200 cursor-pointer ml-0.5" title="Deixar fundo transparente">
+                        <input type="checkbox" id="pin-transparent-input" class="w-3.5 h-3.5 rounded text-amber-500 cursor-pointer">
+                        <span>Transp.</span>
+                      </label>
                     </div>
                   </div>
+                </div>
+
+                <!-- BARRA DE TAMANHO DE 1 A 100 -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-1">
+                  <div class="flex items-center justify-between text-[10px]">
+                    <span class="font-semibold text-slate-300">Tamanho do Botão (1 a 100)</span>
+                    <span id="pin-scale-label" class="font-extrabold text-amber-300">28 / 100</span>
+                  </div>
+                  <input type="range" id="pin-scale-input" min="1" max="100" value="28" oninput="document.getElementById('pin-scale-label').innerText = `${this.value} / 100`" class="w-full accent-amber-400 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
                 </div>
 
                 <button type="button" onclick="addInsertPin()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold rounded-xl text-xs border border-amber-500/40 flex items-center justify-center gap-1.5 transition cursor-pointer">
@@ -475,7 +476,7 @@
                 </button>
 
                 <div id="editor-pin-stage-wrap" class="hidden pt-1 space-y-2">
-                  <p class="text-[10px] text-slate-300">Arraste cada botão para cima do produto e clique em <strong class="text-amber-300">Estilo/Cor</strong> abaixo se quiser ajustar:</p>
+                  <p class="text-[10px] text-slate-300">Arraste cada botão para cima do produto e toque nele para ajustar tamanho (1–100) ou transparência:</p>
                   <div class="w-full flex justify-center bg-slate-900 rounded-xl border border-slate-800 p-2">
                     <div id="editor-pin-stage" class="relative inline-block max-w-full select-none">
                       <img id="editor-pin-img" src="" alt="Posicionar links" class="block max-h-72 w-auto max-w-full object-contain rounded-lg">
@@ -483,26 +484,32 @@
                     </div>
                   </div>
 
-                  <!-- CONTROLES RÁPIDOS DO BOTÃO SELECIONADO PARA EDITAR -->
+                  <!-- CONTROLES DO BOTÃO SELECIONADO -->
                   <div id="selected-pin-customizer" class="hidden bg-slate-900 border border-amber-500/30 rounded-xl p-2.5 space-y-2">
                     <div class="flex items-center justify-between">
-                      <span class="text-[11px] font-bold text-amber-300">Ajustar botão selecionado: <span id="selected-pin-name" class="text-white"></span></span>
+                      <span class="text-[11px] font-bold text-amber-300">Botão selecionado: <span id="selected-pin-name" class="text-white"></span></span>
                     </div>
-                    <div class="grid grid-cols-3 gap-2">
+                    <div class="grid grid-cols-2 gap-2">
                       <select id="edit-pin-mode" onchange="updateSelectedPinProp('mode', this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-white">
                         <option value="cart_only">Só Carrinho</option>
                         <option value="cart_cta">Carrinho + Link</option>
                         <option value="full">Nome + Carrinho</option>
                       </select>
-                      <select id="edit-pin-size" onchange="updateSelectedPinProp('size', this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-white">
-                        <option value="sm">Pequeno</option>
-                        <option value="md">Médio</option>
-                        <option value="lg">Grande</option>
-                      </select>
-                      <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2 py-0.5">
-                        <input type="color" id="edit-pin-bg" oninput="updateSelectedPinProp('bg', this.value)" class="w-5 h-5 bg-transparent border-0 cursor-pointer" title="Fundo">
-                        <input type="color" id="edit-pin-fg" oninput="updateSelectedPinProp('fg', this.value)" class="w-5 h-5 bg-transparent border-0 cursor-pointer" title="Carrinho/Texto">
+                      <div class="flex items-center justify-between gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1">
+                        <input type="color" id="edit-pin-bg" oninput="updateSelectedPinProp('bg', this.value)" class="w-5 h-5 bg-transparent border-0 cursor-pointer" title="Cor do fundo">
+                        <input type="color" id="edit-pin-fg" oninput="updateSelectedPinProp('fg', this.value)" class="w-5 h-5 bg-transparent border-0 cursor-pointer" title="Cor do carrinho/texto">
+                        <label class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-200 cursor-pointer">
+                          <input type="checkbox" id="edit-pin-transparent" onchange="updateSelectedPinProp('transparent', this.checked)" class="w-3.5 h-3.5 rounded text-amber-500 cursor-pointer">
+                          <span>Transp.</span>
+                        </label>
                       </div>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between text-[10px]">
+                        <span class="text-slate-300 font-semibold">Tamanho (1 a 100)</span>
+                        <span id="edit-pin-scale-label" class="font-extrabold text-amber-300">28 / 100</span>
+                      </div>
+                      <input type="range" id="edit-pin-scale" min="1" max="100" value="28" oninput="document.getElementById('edit-pin-scale-label').innerText = `${this.value} / 100`; updateSelectedPinProp('scale', Number(this.value));" class="w-full accent-amber-400 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
                     </div>
                   </div>
                 </div>
@@ -994,16 +1001,40 @@
       window.requestCouponWhatsApp(pendingTimerItemName);
     };
 
-    /* ================= ENCARTES COM VALIDADE, LINK DIRETO E PINS CUSTOMIZÁVEIS ================= */
-    window.applyBlackGoldPreset = () => {
-      document.getElementById("pin-bg-input").value = "#0f172a";
-      document.getElementById("pin-fg-input").value = "#facc15";
-    };
+    /* ================= ENCARTES COM ESCALA 1-100 E TRANSPARÊNCIA ================= */
+    function normalizePinScale(pin) {
+      if (typeof pin.scale === "number" && !Number.isNaN(pin.scale)) {
+        return Math.max(1, Math.min(100, pin.scale));
+      }
+      if (pin.size === "sm") return 18;
+      if (pin.size === "lg") return 46;
+      return 28;
+    }
 
-    function getPinSizeClasses(size) {
-      if (size === "sm") return "px-2 py-1 text-[10px] gap-1";
-      if (size === "lg") return "px-3.5 py-2 text-xs gap-1.5";
-      return "px-2.5 py-1.5 text-[11px] gap-1.5";
+    function getPinInlineStyles(pin) {
+      const scaleVal = normalizePinScale(pin);
+      const fontPx = Math.max(8, Math.round(7 + (scaleVal * 0.22)));
+      const padV = Math.max(2, Math.round(1.5 + (scaleVal * 0.08)));
+      const padH = Math.max(4, Math.round(3 + (scaleVal * 0.14)));
+      const fg = pin.fg || "#facc15";
+      const isTransparent = !!pin.transparent;
+      const bgStyle = isTransparent ? "transparent" : (pin.bg || "#0f172a");
+      const borderStyle = isTransparent
+        ? `1px dashed ${fg}cc`
+        : `1px solid ${fg}99`;
+      const shadowStyle = isTransparent
+        ? `0 2px 8px rgba(0, 0, 0, 0.85), 0 0 8px ${fg}55`
+        : `0 6px 14px rgba(0, 0, 0, 0.55)`;
+
+      return {
+        fontPx,
+        padV,
+        padH,
+        fg,
+        bgStyle,
+        borderStyle,
+        shadowStyle
+      };
     }
 
     function renderPinInnerContent(pin) {
@@ -1028,12 +1059,15 @@
         return;
       }
       const pin = currentInsertPins[selectedPinIndex];
+      const scaleVal = normalizePinScale(pin);
       box.classList.remove("hidden");
       document.getElementById("selected-pin-name").innerText = sanitizePlainText(pin.label) || `Botão ${selectedPinIndex + 1}`;
       document.getElementById("edit-pin-mode").value = pin.mode || "cart_only";
-      document.getElementById("edit-pin-size").value = pin.size || "md";
       document.getElementById("edit-pin-bg").value = pin.bg || "#0f172a";
       document.getElementById("edit-pin-fg").value = pin.fg || "#facc15";
+      document.getElementById("edit-pin-transparent").checked = !!pin.transparent;
+      document.getElementById("edit-pin-scale").value = scaleVal;
+      document.getElementById("edit-pin-scale-label").innerText = `${scaleVal} / 100`;
     }
 
     window.selectPinForEdit = (idx) => {
@@ -1116,19 +1150,17 @@
       layer.innerHTML = currentInsertPins.map((pin, idx) => {
         const xPct = typeof pin.x === "number" ? pin.x : 50;
         const yPct = typeof pin.y === "number" ? pin.y : 50;
-        const bg = pin.bg || "#0f172a";
-        const fg = pin.fg || "#facc15";
-        const sizeCls = getPinSizeClasses(pin.size || "md");
+        const st = getPinInlineStyles(pin);
         const isSelected = selectedPinIndex === idx;
-        const ringStyle = isSelected ? "outline: 2px solid #ffffff; outline-offset: 2px;" : `border: 1px solid ${fg}88;`;
+        const outlineCss = isSelected ? "outline: 2px solid #ffffff; outline-offset: 2px;" : "";
 
         return `
           <button type="button"
                   data-pin-index="${idx}"
                   onpointerdown="startDragInsertPin(event, ${idx})"
-                  style="left: ${xPct}%; top: ${yPct}%; transform: translate(-50%, -50%); background-color: ${bg}; color: ${fg}; ${ringStyle} touch-action: none;"
+                  style="left: ${xPct}%; top: ${yPct}%; transform: translate(-50%, -50%); background-color: ${st.bgStyle}; color: ${st.fg}; border: ${st.borderStyle}; box-shadow: ${st.shadowStyle}; font-size: ${st.fontPx}px; padding: ${st.padV}px ${st.padH}px; ${outlineCss} touch-action: none;"
                   class="cart-link-pin absolute z-20 inline-flex items-center justify-center rounded-full font-extrabold cursor-grab active:cursor-grabbing whitespace-nowrap">
-            <span class="${sizeCls} inline-flex items-center justify-center">
+            <span class="inline-flex items-center justify-center gap-1">
               ${renderPinInnerContent(pin)}
             </span>
           </button>
@@ -1140,15 +1172,20 @@
       } else {
         list.innerHTML = currentInsertPins.map((pin, idx) => {
           const label = sanitizePlainText(pin.label) || `Botão ${idx + 1}`;
+          const scaleVal = normalizePinScale(pin);
           const isSelected = selectedPinIndex === idx;
+          const badgeBg = pin.transparent ? "transparent" : (pin.bg || "#0f172a");
+          const badgeFg = pin.fg || "#facc15";
+          const badgeBorder = pin.transparent ? `1px dashed ${badgeFg}` : "1px solid rgba(255,255,255,0.2)";
+
           return `
             <div onclick="selectPinForEdit(${idx})" class="bg-slate-900 ${isSelected ? 'border-amber-400' : 'border-slate-800'} border rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 cursor-pointer">
               <div class="min-w-0 flex items-center gap-2">
-                <span style="background-color: ${pin.bg || '#0f172a'}; color: ${pin.fg || '#facc15'};" class="w-6 h-6 rounded-full inline-flex items-center justify-center border border-white/20 flex-shrink-0 text-[10px]">
+                <span style="background-color: ${badgeBg}; color: ${badgeFg}; border: ${badgeBorder};" class="w-6 h-6 rounded-full inline-flex items-center justify-center flex-shrink-0 text-[10px]">
                   <i class="fa-solid fa-cart-shopping"></i>
                 </span>
                 <div class="min-w-0">
-                  <span class="text-[11px] font-bold text-amber-300 block truncate">${label}</span>
+                  <span class="text-[11px] font-bold text-amber-300 block truncate">${label} <span class="text-[10px] text-slate-400 font-normal">(${scaleVal}/100${pin.transparent ? ' • transp.' : ''})</span></span>
                   <span class="text-[10px] text-slate-400 block truncate">${pin.url}</span>
                 </div>
               </div>
@@ -1169,9 +1206,10 @@
       const labelInput = document.getElementById("pin-label-input");
       const urlInput = document.getElementById("pin-url-input");
       const modeInput = document.getElementById("pin-mode-input");
-      const sizeInput = document.getElementById("pin-size-input");
+      const scaleInput = document.getElementById("pin-scale-input");
       const bgInput = document.getElementById("pin-bg-input");
       const fgInput = document.getElementById("pin-fg-input");
+      const transInput = document.getElementById("pin-transparent-input");
 
       const rawUrl = (urlInput.value || "").trim();
       if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
@@ -1186,9 +1224,10 @@
         label,
         url: rawUrl,
         mode: modeInput.value || "cart_only",
-        size: sizeInput.value || "md",
+        scale: Math.max(1, Math.min(100, Number(scaleInput.value) || 28)),
         bg: bgInput.value || "#0f172a",
         fg: fgInput.value || "#facc15",
+        transparent: !!transInput.checked,
         x: Math.min(82, 22 + offsetStep),
         y: Math.min(82, 24 + offsetStep)
       });
@@ -1225,8 +1264,8 @@
         if (!rect.width || !rect.height) return;
         const relX = ((clientX - rect.left) / rect.width) * 100;
         const relY = ((clientY - rect.top) / rect.height) * 100;
-        const clampedX = Math.max(6, Math.min(94, Number(relX.toFixed(1))));
-        const clampedY = Math.max(6, Math.min(94, Number(relY.toFixed(1))));
+        const clampedX = Math.max(4, Math.min(96, Number(relX.toFixed(1))));
+        const clampedY = Math.max(4, Math.min(96, Number(relY.toFixed(1))));
         currentInsertPins[pinIndex].x = clampedX;
         currentInsertPins[pinIndex].y = clampedY;
         pinElem.style.left = `${clampedX}%`;
@@ -1269,10 +1308,11 @@
       document.getElementById("form-insert").reset();
       document.getElementById("insert-id").value = "";
       document.getElementById("insert-store-link").value = "";
+      document.getElementById("pin-scale-input").value = 28;
+      document.getElementById("pin-scale-label").innerText = "28 / 100";
       currentInsertImageDataUrl = "";
       currentInsertPins = [];
       selectedPinIndex = null;
-      window.applyBlackGoldPreset();
       document.getElementById("insert-preview-box").classList.add("hidden");
       document.getElementById("insert-image-file").required = true;
       document.getElementById("insert-file-label").innerText = "1. Subir Imagem do Encarte (Ajuste automático)";
@@ -1339,9 +1379,7 @@
         pinsContainer.innerHTML = pins.map((pin, idx) => {
           const xPct = typeof pin.x === "number" ? pin.x : 50;
           const yPct = typeof pin.y === "number" ? pin.y : 50;
-          const bg = pin.bg || "#0f172a";
-          const fg = pin.fg || "#facc15";
-          const sizeCls = getPinSizeClasses(pin.size || "md");
+          const st = getPinInlineStyles(pin);
           const safeUrl = (pin.url || directStoreUrl).replace(/"/g, "&quot;");
           const titleText = sanitizePlainText(pin.label) || `Abrir link ${idx + 1}`;
 
@@ -1351,9 +1389,9 @@
                rel="noopener noreferrer"
                title="${titleText}"
                onclick="event.stopPropagation()"
-               style="left: ${xPct}%; top: ${yPct}%; transform: translate(-50%, -50%); background-color: ${bg}; color: ${fg}; border: 1px solid ${fg}99;"
+               style="left: ${xPct}%; top: ${yPct}%; transform: translate(-50%, -50%); background-color: ${st.bgStyle}; color: ${st.fg}; border: ${st.borderStyle}; box-shadow: ${st.shadowStyle}; font-size: ${st.fontPx}px; padding: ${st.padV}px ${st.padH}px;"
                class="cart-link-pin absolute z-20 inline-flex items-center justify-center rounded-full font-extrabold transition transform hover:scale-110 whitespace-nowrap cursor-pointer">
-              <span class="${sizeCls} inline-flex items-center justify-center">
+              <span class="inline-flex items-center justify-center gap-1">
                 ${renderPinInnerContent(pin)}
               </span>
             </a>
