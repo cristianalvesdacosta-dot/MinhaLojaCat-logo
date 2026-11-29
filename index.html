@@ -45,11 +45,27 @@
     }
 
     @keyframes linkPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55), 0 6px 14px rgba(0, 0, 0, 0.45); }
-      50% { box-shadow: 0 0 0 5px rgba(250, 204, 21, 0), 0 8px 18px rgba(0, 0, 0, 0.55); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55), 0 4px 12px rgba(0, 0, 0, 0.45); }
+      50% { box-shadow: 0 0 0 5px rgba(250, 204, 21, 0), 0 6px 16px rgba(0, 0, 0, 0.55); }
     }
     .cart-link-pin {
       animation: linkPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes neonTransparentPulse {
+      0%, 100% {
+        box-shadow: 0 0 6px var(--neon-color, #facc15), 0 0 14px var(--neon-color, #facc15), inset 0 0 6px var(--neon-color, #facc15);
+        opacity: 1;
+      }
+      50% {
+        box-shadow: 0 0 2px var(--neon-color, #facc15), 0 0 5px var(--neon-color, #facc15), inset 0 0 2px var(--neon-color, #facc15);
+        opacity: 0.72;
+      }
+    }
+    .pin-transparent-neon {
+      background-color: transparent !important;
+      border-style: solid !important;
+      animation: neonTransparentPulse 1.4s ease-in-out infinite !important;
     }
 
     /* Estilos sóbrios alinhados ao tema escuro da loja */
@@ -450,14 +466,14 @@
                   </div>
 
                   <div>
-                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Cores (Fundo / Ícone / Transparente)</label>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Fundo (Cor ou Transparente) / Ícone</label>
                     <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1">
-                      <input type="color" id="pin-bg-input" value="#0f172a" title="Cor do fundo" class="w-6 h-6 bg-transparent border-0 cursor-pointer">
-                      <input type="color" id="pin-fg-input" value="#facc15" title="Cor do carrinho/texto" class="w-6 h-6 bg-transparent border-0 cursor-pointer">
-                      <label class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-200 cursor-pointer ml-0.5" title="Deixar fundo transparente">
-                        <input type="checkbox" id="pin-transparent-input" class="w-3.5 h-3.5 rounded text-amber-500 cursor-pointer">
-                        <span>Transp.</span>
-                      </label>
+                      <input type="color" id="pin-bg-input" value="#0f172a" onchange="document.getElementById('pin-bg-mode-input').value = 'color'" title="Cor do fundo" class="w-6 h-6 bg-transparent border-0 cursor-pointer">
+                      <select id="pin-bg-mode-input" title="Tipo de fundo" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-[10px] font-bold text-amber-300 cursor-pointer">
+                        <option value="color">Cor</option>
+                        <option value="transparent">Transparente</option>
+                      </select>
+                      <input type="color" id="pin-fg-input" value="#facc15" title="Cor do carrinho/borda neon" class="w-6 h-6 bg-transparent border-0 cursor-pointer">
                     </div>
                   </div>
                 </div>
@@ -465,10 +481,10 @@
                 <!-- BARRA DE TAMANHO DE 1 A 100 -->
                 <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-1">
                   <div class="flex items-center justify-between text-[10px]">
-                    <span class="font-semibold text-slate-300">Tamanho do Botão (1 a 100)</span>
-                    <span id="pin-scale-label" class="font-extrabold text-amber-300">28 / 100</span>
+                    <span class="font-semibold text-slate-300">Tamanho do Botão (1 = minúsculo até 100)</span>
+                    <span id="pin-scale-label" class="font-extrabold text-amber-300">20 / 100</span>
                   </div>
-                  <input type="range" id="pin-scale-input" min="1" max="100" value="28" oninput="document.getElementById('pin-scale-label').innerText = `${this.value} / 100`" class="w-full accent-amber-400 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+                  <input type="range" id="pin-scale-input" min="1" max="100" value="20" oninput="document.getElementById('pin-scale-label').innerText = `${this.value} / 100`" class="w-full accent-amber-400 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
                 </div>
 
                 <button type="button" onclick="addInsertPin()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold rounded-xl text-xs border border-amber-500/40 flex items-center justify-center gap-1.5 transition cursor-pointer">
@@ -476,7 +492,7 @@
                 </button>
 
                 <div id="editor-pin-stage-wrap" class="hidden pt-1 space-y-2">
-                  <p class="text-[10px] text-slate-300">Arraste cada botão para cima do produto e toque nele para ajustar tamanho (1–100) ou transparência:</p>
+                  <p class="text-[10px] text-slate-300">Arraste cada botão para cima do produto e toque nele para ajustar tamanho (1–100) ou fundo:</p>
                   <div class="w-full flex justify-center bg-slate-900 rounded-xl border border-slate-800 p-2">
                     <div id="editor-pin-stage" class="relative inline-block max-w-full select-none">
                       <img id="editor-pin-img" src="" alt="Posicionar links" class="block max-h-72 w-auto max-w-full object-contain rounded-lg">
@@ -495,21 +511,21 @@
                         <option value="cart_cta">Carrinho + Link</option>
                         <option value="full">Nome + Carrinho</option>
                       </select>
-                      <div class="flex items-center justify-between gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1">
-                        <input type="color" id="edit-pin-bg" oninput="updateSelectedPinProp('bg', this.value)" class="w-5 h-5 bg-transparent border-0 cursor-pointer" title="Cor do fundo">
-                        <input type="color" id="edit-pin-fg" oninput="updateSelectedPinProp('fg', this.value)" class="w-5 h-5 bg-transparent border-0 cursor-pointer" title="Cor do carrinho/texto">
-                        <label class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-200 cursor-pointer">
-                          <input type="checkbox" id="edit-pin-transparent" onchange="updateSelectedPinProp('transparent', this.checked)" class="w-3.5 h-3.5 rounded text-amber-500 cursor-pointer">
-                          <span>Transp.</span>
-                        </label>
+                      <div class="flex items-center justify-between gap-1 bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1">
+                        <input type="color" id="edit-pin-bg" oninput="document.getElementById('edit-pin-bg-mode').value = 'color'; updateSelectedPinProp('transparent', false); updateSelectedPinProp('bg', this.value);" class="w-5 h-5 bg-transparent border-0 cursor-pointer" title="Cor do fundo">
+                        <select id="edit-pin-bg-mode" onchange="updateSelectedPinProp('transparent', this.value === 'transparent')" class="bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-[10px] font-bold text-amber-300 cursor-pointer">
+                          <option value="color">Cor</option>
+                          <option value="transparent">Transparente</option>
+                        </select>
+                        <input type="color" id="edit-pin-fg" oninput="updateSelectedPinProp('fg', this.value)" class="w-5 h-5 bg-transparent border-0 cursor-pointer" title="Cor do carrinho/borda neon">
                       </div>
                     </div>
                     <div class="space-y-1">
                       <div class="flex items-center justify-between text-[10px]">
                         <span class="text-slate-300 font-semibold">Tamanho (1 a 100)</span>
-                        <span id="edit-pin-scale-label" class="font-extrabold text-amber-300">28 / 100</span>
+                        <span id="edit-pin-scale-label" class="font-extrabold text-amber-300">20 / 100</span>
                       </div>
-                      <input type="range" id="edit-pin-scale" min="1" max="100" value="28" oninput="document.getElementById('edit-pin-scale-label').innerText = `${this.value} / 100`; updateSelectedPinProp('scale', Number(this.value));" class="w-full accent-amber-400 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+                      <input type="range" id="edit-pin-scale" min="1" max="100" value="20" oninput="document.getElementById('edit-pin-scale-label').innerText = `${this.value} / 100`; updateSelectedPinProp('scale', Number(this.value));" class="w-full accent-amber-400 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
                     </div>
                   </div>
                 </div>
@@ -1001,36 +1017,41 @@
       window.requestCouponWhatsApp(pendingTimerItemName);
     };
 
-    /* ================= ENCARTES COM ESCALA 1-100 E TRANSPARÊNCIA ================= */
+    /* ================= ENCARTES COM ESCALA REAL 1-100 E BORDA NEON QUANDO TRANSPARENTE ================= */
     function normalizePinScale(pin) {
       if (typeof pin.scale === "number" && !Number.isNaN(pin.scale)) {
         return Math.max(1, Math.min(100, pin.scale));
       }
-      if (pin.size === "sm") return 18;
-      if (pin.size === "lg") return 46;
-      return 28;
+      if (pin.size === "sm") return 14;
+      if (pin.size === "lg") return 45;
+      return 20;
     }
 
     function getPinInlineStyles(pin) {
       const scaleVal = normalizePinScale(pin);
-      const fontPx = Math.max(8, Math.round(7 + (scaleVal * 0.22)));
-      const padV = Math.max(2, Math.round(1.5 + (scaleVal * 0.08)));
-      const padH = Math.max(4, Math.round(3 + (scaleVal * 0.14)));
+      const t = (scaleVal - 1) / 99; // 0 no 1, 1 no 100
+      const fontPx = Number((4.5 + Math.pow(t, 1.15) * 23.5).toFixed(1)); // ~4.5px no 1 até 28px no 100
+      const padV = Number((0.5 + Math.pow(t, 1.1) * 9.5).toFixed(1));
+      const padH = Number((1.5 + Math.pow(t, 1.1) * 16.5).toFixed(1));
+      const gapPx = Number((1 + t * 7).toFixed(1));
       const fg = pin.fg || "#facc15";
       const isTransparent = !!pin.transparent;
       const bgStyle = isTransparent ? "transparent" : (pin.bg || "#0f172a");
+      const borderPx = Math.max(1, Math.round(1 + t * 2));
       const borderStyle = isTransparent
-        ? `1px dashed ${fg}cc`
-        : `1px solid ${fg}99`;
+        ? `${borderPx}px solid ${fg}`
+        : `${borderPx}px solid ${fg}99`;
       const shadowStyle = isTransparent
-        ? `0 2px 8px rgba(0, 0, 0, 0.85), 0 0 8px ${fg}55`
-        : `0 6px 14px rgba(0, 0, 0, 0.55)`;
+        ? `0 0 8px ${fg}, 0 0 16px ${fg}88`
+        : `0 4px 12px rgba(0, 0, 0, 0.55)`;
 
       return {
         fontPx,
         padV,
         padH,
+        gapPx,
         fg,
+        isTransparent,
         bgStyle,
         borderStyle,
         shadowStyle
@@ -1064,8 +1085,8 @@
       document.getElementById("selected-pin-name").innerText = sanitizePlainText(pin.label) || `Botão ${selectedPinIndex + 1}`;
       document.getElementById("edit-pin-mode").value = pin.mode || "cart_only";
       document.getElementById("edit-pin-bg").value = pin.bg || "#0f172a";
+      document.getElementById("edit-pin-bg-mode").value = pin.transparent ? "transparent" : "color";
       document.getElementById("edit-pin-fg").value = pin.fg || "#facc15";
-      document.getElementById("edit-pin-transparent").checked = !!pin.transparent;
       document.getElementById("edit-pin-scale").value = scaleVal;
       document.getElementById("edit-pin-scale-label").innerText = `${scaleVal} / 100`;
     }
@@ -1153,14 +1174,15 @@
         const st = getPinInlineStyles(pin);
         const isSelected = selectedPinIndex === idx;
         const outlineCss = isSelected ? "outline: 2px solid #ffffff; outline-offset: 2px;" : "";
+        const extraNeonCls = st.isTransparent ? "pin-transparent-neon" : "";
 
         return `
           <button type="button"
                   data-pin-index="${idx}"
                   onpointerdown="startDragInsertPin(event, ${idx})"
-                  style="left: ${xPct}%; top: ${yPct}%; transform: translate(-50%, -50%); background-color: ${st.bgStyle}; color: ${st.fg}; border: ${st.borderStyle}; box-shadow: ${st.shadowStyle}; font-size: ${st.fontPx}px; padding: ${st.padV}px ${st.padH}px; ${outlineCss} touch-action: none;"
-                  class="cart-link-pin absolute z-20 inline-flex items-center justify-center rounded-full font-extrabold cursor-grab active:cursor-grabbing whitespace-nowrap">
-            <span class="inline-flex items-center justify-center gap-1">
+                  style="left: ${xPct}%; top: ${yPct}%; transform: translate(-50%, -50%); --neon-color: ${st.fg}; background-color: ${st.bgStyle}; color: ${st.fg}; border: ${st.borderStyle}; box-shadow: ${st.shadowStyle}; font-size: ${st.fontPx}px; line-height: 1; padding: ${st.padV}px ${st.padH}px; ${outlineCss} touch-action: none;"
+                  class="cart-link-pin ${extraNeonCls} absolute z-20 inline-flex items-center justify-center rounded-full font-extrabold cursor-grab active:cursor-grabbing whitespace-nowrap">
+            <span style="gap: ${st.gapPx}px;" class="inline-flex items-center justify-center">
               ${renderPinInnerContent(pin)}
             </span>
           </button>
@@ -1176,16 +1198,16 @@
           const isSelected = selectedPinIndex === idx;
           const badgeBg = pin.transparent ? "transparent" : (pin.bg || "#0f172a");
           const badgeFg = pin.fg || "#facc15";
-          const badgeBorder = pin.transparent ? `1px dashed ${badgeFg}` : "1px solid rgba(255,255,255,0.2)";
+          const badgeBorder = pin.transparent ? `1px solid ${badgeFg}` : "1px solid rgba(255,255,255,0.2)";
 
           return `
             <div onclick="selectPinForEdit(${idx})" class="bg-slate-900 ${isSelected ? 'border-amber-400' : 'border-slate-800'} border rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 cursor-pointer">
               <div class="min-w-0 flex items-center gap-2">
-                <span style="background-color: ${badgeBg}; color: ${badgeFg}; border: ${badgeBorder};" class="w-6 h-6 rounded-full inline-flex items-center justify-center flex-shrink-0 text-[10px]">
+                <span style="--neon-color: ${badgeFg}; background-color: ${badgeBg}; color: ${badgeFg}; border: ${badgeBorder};" class="w-6 h-6 rounded-full inline-flex items-center justify-center flex-shrink-0 text-[10px] ${pin.transparent ? 'pin-transparent-neon' : ''}">
                   <i class="fa-solid fa-cart-shopping"></i>
                 </span>
                 <div class="min-w-0">
-                  <span class="text-[11px] font-bold text-amber-300 block truncate">${label} <span class="text-[10px] text-slate-400 font-normal">(${scaleVal}/100${pin.transparent ? ' • transp.' : ''})</span></span>
+                  <span class="text-[11px] font-bold text-amber-300 block truncate">${label} <span class="text-[10px] text-slate-400 font-normal">(${scaleVal}/100${pin.transparent ? ' • transparente' : ''})</span></span>
                   <span class="text-[10px] text-slate-400 block truncate">${pin.url}</span>
                 </div>
               </div>
@@ -1208,8 +1230,8 @@
       const modeInput = document.getElementById("pin-mode-input");
       const scaleInput = document.getElementById("pin-scale-input");
       const bgInput = document.getElementById("pin-bg-input");
+      const bgModeInput = document.getElementById("pin-bg-mode-input");
       const fgInput = document.getElementById("pin-fg-input");
-      const transInput = document.getElementById("pin-transparent-input");
 
       const rawUrl = (urlInput.value || "").trim();
       if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
@@ -1224,10 +1246,10 @@
         label,
         url: rawUrl,
         mode: modeInput.value || "cart_only",
-        scale: Math.max(1, Math.min(100, Number(scaleInput.value) || 28)),
+        scale: Math.max(1, Math.min(100, Number(scaleInput.value) || 20)),
         bg: bgInput.value || "#0f172a",
         fg: fgInput.value || "#facc15",
-        transparent: !!transInput.checked,
+        transparent: bgModeInput.value === "transparent",
         x: Math.min(82, 22 + offsetStep),
         y: Math.min(82, 24 + offsetStep)
       });
@@ -1264,8 +1286,8 @@
         if (!rect.width || !rect.height) return;
         const relX = ((clientX - rect.left) / rect.width) * 100;
         const relY = ((clientY - rect.top) / rect.height) * 100;
-        const clampedX = Math.max(4, Math.min(96, Number(relX.toFixed(1))));
-        const clampedY = Math.max(4, Math.min(96, Number(relY.toFixed(1))));
+        const clampedX = Math.max(2, Math.min(98, Number(relX.toFixed(1))));
+        const clampedY = Math.max(2, Math.min(98, Number(relY.toFixed(1))));
         currentInsertPins[pinIndex].x = clampedX;
         currentInsertPins[pinIndex].y = clampedY;
         pinElem.style.left = `${clampedX}%`;
@@ -1308,8 +1330,9 @@
       document.getElementById("form-insert").reset();
       document.getElementById("insert-id").value = "";
       document.getElementById("insert-store-link").value = "";
-      document.getElementById("pin-scale-input").value = 28;
-      document.getElementById("pin-scale-label").innerText = "28 / 100";
+      document.getElementById("pin-scale-input").value = 20;
+      document.getElementById("pin-scale-label").innerText = "20 / 100";
+      document.getElementById("pin-bg-mode-input").value = "color";
       currentInsertImageDataUrl = "";
       currentInsertPins = [];
       selectedPinIndex = null;
@@ -1382,6 +1405,7 @@
           const st = getPinInlineStyles(pin);
           const safeUrl = (pin.url || directStoreUrl).replace(/"/g, "&quot;");
           const titleText = sanitizePlainText(pin.label) || `Abrir link ${idx + 1}`;
+          const extraNeonCls = st.isTransparent ? "pin-transparent-neon" : "";
 
           return `
             <a href="${safeUrl}"
@@ -1389,9 +1413,9 @@
                rel="noopener noreferrer"
                title="${titleText}"
                onclick="event.stopPropagation()"
-               style="left: ${xPct}%; top: ${yPct}%; transform: translate(-50%, -50%); background-color: ${st.bgStyle}; color: ${st.fg}; border: ${st.borderStyle}; box-shadow: ${st.shadowStyle}; font-size: ${st.fontPx}px; padding: ${st.padV}px ${st.padH}px;"
-               class="cart-link-pin absolute z-20 inline-flex items-center justify-center rounded-full font-extrabold transition transform hover:scale-110 whitespace-nowrap cursor-pointer">
-              <span class="inline-flex items-center justify-center gap-1">
+               style="left: ${xPct}%; top: ${yPct}%; transform: translate(-50%, -50%); --neon-color: ${st.fg}; background-color: ${st.bgStyle}; color: ${st.fg}; border: ${st.borderStyle}; box-shadow: ${st.shadowStyle}; font-size: ${st.fontPx}px; line-height: 1; padding: ${st.padV}px ${st.padH}px;"
+               class="cart-link-pin ${extraNeonCls} absolute z-20 inline-flex items-center justify-center rounded-full font-extrabold transition transform hover:scale-110 whitespace-nowrap cursor-pointer">
+              <span style="gap: ${st.gapPx}px;" class="inline-flex items-center justify-center">
                 ${renderPinInnerContent(pin)}
               </span>
             </a>
