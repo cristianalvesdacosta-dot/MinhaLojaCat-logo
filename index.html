@@ -7,7 +7,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -34,6 +33,16 @@
     }
     .animate-ticker { animation: ticker 22s linear infinite; width: max-content; }
     .animate-ticker:hover { animation-play-state: paused; }
+
+    @keyframes subtleSheen {
+      0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+      35% { opacity: 0.22; }
+      70% { opacity: 0; }
+      100% { transform: translateX(240%) skewX(-18deg); opacity: 0; }
+    }
+    .animate-sheen {
+      animation: subtleSheen 5.5s ease-in-out infinite;
+    }
 
     /* Estilos sóbrios alinhados ao tema escuro da loja */
     .promo-sobrio-editorial {
@@ -152,21 +161,21 @@
       </a>
     </div>
 
-    <!-- CARROSSEL DE ENCARTES E PROMOÇÕES COM VALIDADE POR DATA -->
-    <section id="inserts-section" class="hidden px-4 sm:px-6 mt-6">
-      <div class="bg-gradient-to-r from-slate-800/95 via-slate-800/80 to-slate-800/95 border border-amber-500/30 rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden backdrop-blur-md">
-        <div class="flex items-center justify-between gap-2 mb-3.5">
+    <!-- CARROSSEL DE ENCARTES ESTREITO, LIMPO E COM MOVIMENTO SUTIL -->
+    <section id="inserts-section" class="hidden px-4 mt-6">
+      <div class="max-w-sm mx-auto bg-gradient-to-b from-slate-800/95 to-slate-900/95 border border-amber-500/35 rounded-2xl p-3.5 shadow-xl relative overflow-hidden backdrop-blur-md">
+        <div class="flex items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
-            <h3 class="text-xs sm:text-sm font-extrabold text-amber-300 uppercase tracking-wider">Ofertas & Encartes da Semana</h3>
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <h3 class="text-[11px] font-extrabold text-amber-300 uppercase tracking-wider">Ofertas da Semana</h3>
           </div>
-          <span class="text-[10px] font-semibold text-slate-300 bg-slate-900/90 border border-slate-700 px-2.5 py-1 rounded-full">
-            Toque para abrir em tamanho original
+          <span class="text-[10px] font-medium text-slate-400">
+            Toque p/ ampliar
           </span>
         </div>
 
-        <div id="inserts-viewport" class="relative w-full overflow-x-auto no-scrollbar py-1">
-          <div id="inserts-track" class="flex gap-4"></div>
+        <div id="inserts-viewport" class="relative w-full overflow-x-auto no-scrollbar">
+          <div id="inserts-track" class="flex gap-3"></div>
         </div>
       </div>
     </section>
@@ -356,7 +365,7 @@
         </div>
 
         <div class="space-y-4">
-          <!-- GERENCIADOR DE ENCARTES PROMOCIONAIS (APENAS DATA INÍCIO E FIM) -->
+          <!-- GERENCIADOR DE ENCARTES PROMOCIONAIS (APENAS DATA INÍCIO E FIM + DESCRIÇÃO MANUAL) -->
           <div class="bg-slate-900/90 p-4 rounded-xl border border-amber-500/30 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-bold text-amber-300 flex items-center gap-2">
@@ -374,13 +383,13 @@
                 <img id="insert-preview-img" src="" alt="Prévia" class="w-16 h-20 object-cover rounded-lg border border-slate-700 flex-shrink-0">
                 <div class="text-[11px] text-slate-300 space-y-1">
                   <p class="font-semibold text-amber-300">Imagem otimizada automaticamente</p>
-                  <p id="insert-ocr-note" class="text-[10px] text-slate-400">Analisando imagem...</p>
+                  <p id="insert-img-note" class="text-[10px] text-slate-400">Tamanho ajustado para carregar rápido.</p>
                 </div>
               </div>
 
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">2. Descrição Curta do Encarte</label>
-                <textarea id="insert-description" rows="2" placeholder="Descrição automática ou digite um resumo rápido..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"></textarea>
+                <textarea id="insert-description" rows="2" placeholder="Digite a descrição da promoção..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500"></textarea>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -755,6 +764,14 @@
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
+    function sanitizePlainText(text) {
+      return (text || "")
+        .replace(/\*\*/g, "")
+        .replace(/[_`#]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function initDefaultInsertDates() {
       const fromInput = document.getElementById("insert-valid-from");
       const untilInput = document.getElementById("insert-valid-until");
@@ -860,7 +877,7 @@
       window.requestCouponWhatsApp(pendingTimerItemName);
     };
 
-    /* ================= ENCARTES COM VALIDADE POR DATA E IMAGEM INTELIGENTE ================= */
+    /* ================= ENCARTES COM VALIDADE POR DATA E AJUSTE DE IMAGEM ================= */
     function isInsertActiveByDate(ins) {
       const todayStr = getLocalDateStr();
       const fromStr = (ins.validFromDate || "").slice(0, 10);
@@ -884,7 +901,7 @@
       }
     }
 
-    function resizeAndPrepareImage(dataUrl, maxWidth = 1080) {
+    function resizeInsertImage(dataUrl, maxWidth = 1080) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -902,37 +919,10 @@
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, width, height);
 
-          const optimizedDataUrl = canvas.toDataURL("image/jpeg", 0.82);
-
-          const ocrCanvas = document.createElement("canvas");
-          ocrCanvas.width = width;
-          ocrCanvas.height = height;
-          const ocrCtx = ocrCanvas.getContext("2d");
-          ocrCtx.filter = "grayscale(100%) contrast(165%)";
-          ocrCtx.drawImage(img, 0, 0, width, height);
-          const ocrImageUrl = ocrCanvas.toDataURL("image/png");
-
-          resolve({ optimizedDataUrl, ocrImageUrl });
+          resolve(canvas.toDataURL("image/jpeg", 0.84));
         };
         img.src = dataUrl;
       });
-    }
-
-    function cleanOcrDescription(rawText) {
-      const lines = (rawText || "")
-        .split(/\r?\n/)
-        .map(line => line.replace(/[^0-9A-Za-zÀ-úR$,.%/-]/g, " ").replace(/\s+/g, " ").trim())
-        .filter(line => {
-          const lettersOrDigits = line.replace(/[^0-9A-Za-zÀ-ú]/g, "");
-          return lettersOrDigits.length >= 4;
-        });
-
-      if (lines.length === 0) {
-        return "Promoção especial do encarte! Toque para ver a imagem completa.";
-      }
-
-      const summary = lines.slice(0, 4).join(" • ");
-      return summary.length > 150 ? summary.slice(0, 147).trim() + "..." : summary;
     }
 
     window.handleInsertImageUpload = async (inputElem) => {
@@ -942,32 +932,10 @@
       const reader = new FileReader();
       reader.onload = async (ev) => {
         if (!ev.target || !ev.target.result) return;
-
+        currentInsertImageDataUrl = await resizeInsertImage(ev.target.result, 1080);
         document.getElementById("insert-preview-box").classList.remove("hidden");
-        document.getElementById("insert-ocr-note").innerText = "Ajustando tamanho e lendo imagem...";
-
-        const { optimizedDataUrl, ocrImageUrl } = await resizeAndPrepareImage(ev.target.result, 1080);
-        currentInsertImageDataUrl = optimizedDataUrl;
         document.getElementById("insert-preview-img").src = currentInsertImageDataUrl;
-
-        const descInput = document.getElementById("insert-description");
-        if (window.Tesseract) {
-          try {
-            const { data } = await window.Tesseract.recognize(ocrImageUrl, "por");
-            const autoDesc = cleanOcrDescription(data.text);
-            if (!descInput.value.trim()) {
-              descInput.value = autoDesc;
-            }
-            document.getElementById("insert-ocr-note").innerText = "Tamanho ajustado e descrição gerada (edite se quiser).";
-          } catch (err) {
-            if (!descInput.value.trim()) {
-              descInput.value = "Promoção especial do encarte! Toque para ver a imagem completa.";
-            }
-            document.getElementById("insert-ocr-note").innerText = "Tamanho ajustado. Ajuste ou complete a descrição.";
-          }
-        } else {
-          document.getElementById("insert-ocr-note").innerText = "Tamanho ajustado. Escreva uma descrição curta.";
-        }
+        document.getElementById("insert-img-note").innerText = "Tamanho ajustado automaticamente para carregar rápido.";
       };
       reader.readAsDataURL(file);
     };
@@ -982,13 +950,15 @@
         ? (fromBr === untilBr ? `Válido em ${untilBr}` : `Válido de ${fromBr} até ${untilBr}`)
         : (untilBr ? `Válido até ${untilBr}` : "Oferta ativa");
 
+      const cleanDesc = sanitizePlainText(ins.description) || "Confira os itens e condições desta promoção.";
+
       document.getElementById("insert-viewer-validity").innerText = validityLabel;
       document.getElementById("insert-viewer-title").innerText = "Encarte Promocional em Tamanho Original";
       document.getElementById("insert-viewer-img").src = ins.image;
-      document.getElementById("insert-viewer-desc").innerText = ins.description || "Confira os itens e condições desta promoção.";
+      document.getElementById("insert-viewer-desc").innerText = cleanDesc;
 
       const waBtn = document.getElementById("insert-viewer-wa-btn");
-      waBtn.onclick = () => window.requestCouponWhatsApp(`Encarte: ${ins.description || "Promoção da Semana"}`);
+      waBtn.onclick = () => window.requestCouponWhatsApp(`Encarte: ${cleanDesc}`);
 
       document.getElementById("modal-insert-viewer").classList.remove("hidden");
     };
@@ -1013,7 +983,7 @@
 
       const shouldAutoSlide = activeInserts.length >= 2;
       const itemsToRender = shouldAutoSlide ? [...activeInserts, ...activeInserts] : activeInserts;
-      track.className = shouldAutoSlide ? "flex gap-4 animate-ticker" : "flex gap-4";
+      track.className = shouldAutoSlide ? "flex gap-3 animate-ticker" : "flex gap-3 justify-center";
 
       track.innerHTML = itemsToRender.map(ins => {
         const fromBr = formatBrDate(ins.validFromDate);
@@ -1021,22 +991,25 @@
         const dateTag = fromBr && untilBr
           ? (fromBr === untilBr ? `Hoje ${untilBr.slice(0, 5)}` : `${fromBr.slice(0, 5)} a ${untilBr.slice(0, 5)}`)
           : (untilBr ? `Até ${untilBr.slice(0, 5)}` : "Ativo");
-        const shortDesc = (ins.description || "Promoção especial da semana").replace(/"/g, "&quot;");
+        const cleanDesc = sanitizePlainText(ins.description) || "Oferta especial da semana! Toque para conferir.";
+        const escapedDesc = cleanDesc.replace(/"/g, "&quot;");
+        const cardWidthClass = shouldAutoSlide ? "w-64 flex-shrink-0" : "w-full";
 
         return `
-          <div onclick="openInsertViewer('${ins.id}')" class="w-64 sm:w-72 flex-shrink-0 bg-slate-900/95 hover:bg-slate-900 border border-slate-700 hover:border-amber-400/60 rounded-2xl p-3 flex flex-col justify-between gap-2.5 shadow-lg transition cursor-pointer group">
-            <div class="relative h-36 sm:h-40 w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
-              <img src="${ins.image}" alt="${shortDesc}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-              <span class="absolute top-2 left-2 bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-md shadow">
+          <div onclick="openInsertViewer('${ins.id}')" class="${cardWidthClass} bg-slate-900/95 hover:bg-slate-900 border border-slate-700/90 hover:border-amber-400/60 rounded-2xl p-3 flex flex-col justify-between gap-2.5 shadow-lg transition cursor-pointer group">
+            <div class="relative h-36 w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+              <img src="${ins.image}" alt="${escapedDesc}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+              <div class="pointer-events-none absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-amber-200/25 to-transparent animate-sheen"></div>
+              <span class="absolute top-2 left-2 bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-md shadow z-10">
                 <i class="fa-regular fa-calendar mr-1"></i>${dateTag}
               </span>
             </div>
 
             <p class="text-xs text-slate-200 line-clamp-2 leading-snug font-medium">
-              ${ins.description || "Encarte promocional da semana"}
+              ${cleanDesc}
             </p>
 
-            <button type="button" onclick="event.stopPropagation(); openInsertViewer('${ins.id}')" class="w-full py-2 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <button type="button" onclick="event.stopPropagation(); openInsertViewer('${ins.id}')" class="w-full py-2 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl text-[11px] flex items-center justify-center gap-1.5 shadow transition cursor-pointer">
               <i class="fa-solid fa-up-right-and-down-left-from-center"></i> Clique aqui para aproveitar
             </button>
           </div>
@@ -1060,11 +1033,12 @@
         const periodLabel = fromStr && untilStr
           ? (fromStr === untilStr ? `Dia ${untilStr}` : `${fromStr} até ${untilStr}`)
           : (untilStr ? `Até ${untilStr}` : "Sem data");
+        const cleanDesc = sanitizePlainText(ins.description) || "Encarte";
 
         return `
           <div class="bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-2 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <p class="text-[11px] font-bold text-white truncate">${ins.description || "Encarte"}</p>
+              <p class="text-[11px] font-bold text-white truncate">${cleanDesc}</p>
               <span class="text-[10px] ${active ? "text-emerald-400" : "text-rose-400"} font-semibold">
                 ${active ? "Ativo" : "Vencido"} • ${periodLabel}
               </span>
@@ -1101,7 +1075,7 @@
       const todayStr = getLocalDateStr();
       const validFromDate = document.getElementById("insert-valid-from").value || todayStr;
       const validUntilDate = document.getElementById("insert-valid-until").value || validFromDate;
-      const descVal = document.getElementById("insert-description").value.trim() || "Oferta especial do encarte! Toque para conferir.";
+      const descVal = sanitizePlainText(document.getElementById("insert-description").value) || "Oferta especial do encarte! Toque para conferir.";
 
       try {
         await addDoc(collection(db, "inserts"), {
